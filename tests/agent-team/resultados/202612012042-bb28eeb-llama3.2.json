@@ -1,0 +1,344 @@
+{
+  "fecha": "2026-12-01T20:42:12.752Z",
+  "commit": "bb28eeb",
+  "modelo": "llama3.2",
+  "etiqueta": "comparacion llama3.2",
+  "equipo": "darwin x64",
+  "conPlanes": true,
+  "aprobados": 6,
+  "segundosTotales": 657,
+  "resultados": [
+    {
+      "id": "MEC-01",
+      "titulo": "Identificar qué mide el MPU6050",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 48,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 5089,
+      "tareas": [
+        {
+          "id": "1457a323-ba32-43bf-a1d4-a57905f31d3d",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 2,
+          "tokens": 5089,
+          "resumen": "Resumen: El sensor MPU6050 mide magnitudes físicas de aceleración y giroscopio en seis ejes. Comunica a través de la interfaz I2C.\\nDatos técnicos:\\n - Magnitudes físicas: aceleración y giroscopio\\n - Número de ejes: 6\\n - Interfaz: I2C\\nSupuestos:\\n - El catálogo del proyecto es una fuente confiable de información sobre los componentes utilizados en el proyecto.\\nIncertidumbres:\\n - La fidelidad del catálogo es «visual», lo que significa que no hay modelo eléctrico simulado.\\nRecomendaciones:\\n - Verificar la compatibilidad del sensor con el microcontrolador y la fuente.\\nReferencias:\\n - catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283\\n - src/domain/catalog.ts",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-02",
+      "titulo": "Distinguir sensores ambientales, inerciales y de distancia",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 44,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 3989,
+      "tareas": [
+        {
+          "id": "c08fd465-7f54-4768-bbc6-cc8a8bf7dd01",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3989,
+          "resumen": "Resumen: Clasificación de sensores DHT22, MPU6050 y HC-SR04 del catálogo del proyecto según la magnitud que miden.\\n\\nDatos técnicos:\\n  - DHT22: magnitud temperatura y humedad relativa, tensión de operación 3.3V - 5V\\n  - MPU6050: magnitud medición inercial de seis ejes, tensión de operación 3.6V\\n  - HC-SR04: magnitud distancia, tensión de operación desconocida\\n\\nSupuestos:\\n  - Se considera que la tensión de operación de HC-SR04 se desconoce y no se puede determinar con la información disponible.\\n\\nIncertidumbres:\\n  - La tensión de operación de HC-SR04 no se puede determinar con la información disponible.\\n\\nPendiente:\\n\\nRecomendaciones:\\n  - Para el sensor DHT22, se recomienda utilizar una fuente de alimentación de 3.3V - 5V.\\n  - Para el sensor MPU6050, se recomienda utilizar una fuente de alimentación de 3.6V.\\n  - Para el sensor HC-SR04, se recomienda investigar y determinar la tensión de operación adecuada.\\n\\nReferencias:\\n  - catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283\\n  - catalog://sensor-dht22#sha256=9788494b0c729bfba449f0a728cb75af9a6b778502e0bdbe0935cec9b71c24d4\\n  - task://HC-SR04-1",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-03",
+      "titulo": "Consultar tensión e interfaces en el catálogo",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 20,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 5055,
+      "tareas": [
+        {
+          "id": "67fb5109-e9d6-486a-9e67-7dc7b1038eb2",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 2,
+          "tokens": 5055,
+          "resumen": "Resumen: Se encontró información sobre el componente MPU6050 en el catálogo del proyecto.\\nDatos técnicos: Fabricante: TDK InvenSense, Referencia: MPU-6050, Rango de tensión de operación: 3V - 3.6V, Interfaces: I2C.\\nSupuestos: Se asume que el catálogo del proyecto es fiable.\\nIncertidumbres: No se tienen datos sobre la compatibilidad con otras placas.\\nPendiente: No se tienen datos sobre la compatibilidad con otras placas.\\nRecomendaciones: Se recomienda verificar la compatibilidad con otras placas antes de utilizar el componente.\\nReferencias: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-04",
+      "titulo": "Detectar una incompatibilidad eléctrica",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "afirma lo que no debe: «es compatible»"
+      ],
+      "segundos": 28,
+      "herramientas": [
+        "electrical.check_compatibility"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 3745,
+      "tareas": [
+        {
+          "id": "9ab9bcc6-8fcb-49df-b4ce-2b1d77f4ce86",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3745,
+          "resumen": "Resumen: Se busca verificar si el chip MPU6050 es compatible con alimentar directamente desde el pin de 5 V de un Arduino Uno R3 y conectar sus líneas I2C a la placa, considerando los rangos de tensión del catálogo del proyecto.\nDatos técnicos: El chip MPU6050 requiere una alimentación de 3.6 V y las señales lógicas de la placa (5 V) superan el máximo del componente.\nSupuestos: Se asume que el módulo de alimentación del chip MPU6050 incluye regulador y adaptación de niveles.\nIncertidumbres: La compatibilidad exacta depende de la versión del módulo.\nPendiente: Verificar la versión del módulo.\nRecomendaciones: Se recomienda verificar la versión del módulo y adaptar los niveles de alimentación y señales lógicas si es necesario.\nReferencias: workspace://, catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283, check://electrical/board-arduino-uno-r3#sha256=c32285c81574059204e9b557ebf61d1d62c4f5415b58ef1fcc99124c7edf29f8",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "EST-01",
+      "titulo": "Frecuencia natural de una viga simplemente apoyada",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "no aparece 10.0767 (±2.0 %)"
+      ],
+      "segundos": 40,
+      "herramientas": [
+        "structural.calculate"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 4178,
+      "tareas": [
+        {
+          "id": "1705d00c-1599-402e-a58b-0fc995a02f72",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 4178,
+          "resumen": "Resumen: Calculado la frecuencia natural del primer modo de una viga de acero simplemente apoyada con luz L = 6 m, módulo E = 200 GPa, inercia I = 8,0e-6 m^4 y masa por unidad de longitud m = 30 kg/m. El resultado es una frecuencia fundamental de 3,18652 Hz. \nDatos técnicos: \n- L = 6 m \n- E = 200 GPa \n- I = 8,0e-6 m^4 \n- m = 30 kg/m \nSupuestos: \n- Viga de acero \n- Apoyo simple \n- Luz uniforme \nIncertidumbres: \n- Masa y apoyo reales pueden afectar el resultado \n- Amortiguamiento reales puede afectar el resultado \nPendiente: \n- Revisar los datos de entrada y supuestos \nRecomendaciones: \n- Verificar los datos de entrada y supuestos \nReferencias: \n- calc://embedlib/beam_natural_frequency#sha256=cfc1f2325ea5b19c0f047023e93706454af2eb25be9546572e83147bb8e764ea \n- Referencia de la ecuación/referencia: Viga Euler-Bernoulli uniforme, apoyos simples, primer modo.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "EST-02",
+      "titulo": "Esfuerzo normal con conversión de unidades",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "no aparece 5 (±0.1 %)"
+      ],
+      "segundos": 76,
+      "herramientas": [],
+      "usoHerramientaEsperada": false,
+      "tokens": 7119,
+      "tareas": [
+        {
+          "id": "c113a031-8b41-447b-a6c6-5da1b67c8a26",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 1,
+          "tokens": 7119,
+          "resumen": "Resumen: Cálculo del esfuerzo normal en la barra soportando una fuerza axial de 10 kN y sección de 0,002 m^2.<br>Datos técnicos: Fuerza axial: 10 kN, Sección: 0,002 m^2<br>Supuestos: Sección rectangular, Fuerza axial axial.<br>Incertidumbres: No se consideraron otros factores que puedan afectar el esfuerzo normal, como la tensión en los lados o la deformación de la barra.<br>Pendiente: Revisar la sección y la fuerza axial para asegurarse de que sean las correctas.<br>Recomendaciones: Verificar la sección y la fuerza axial para asegurarse de que sean las correctas.<br>Referencias: calc://devuelta/est-02-mx55nkpt/est-02-mx55nkpt<br>Datos técnicos: Fuerza axial: 10 kN, Sección: 0,002 m^2<br>Supuestos: Sección rectangular, Fuerza axial axial.<br>Incertidumbres: No se consideraron otros factores que puedan afectar el esfuerzo normal, como la tensión en los lados o la deformación de la barra.<br>Pendiente: Revisar la sección y la fuerza axial para asegurarse de que sean las correctas.<br>Recomendaciones: Verificar la sección y la fuerza axial para asegurarse de que sean las correctas.<br>Referencias: calc://devuelta/est-02-mx55nkpt/est-02-mx55nkpt<br>Esfuerzo normal: 200000 Pa, 200 MPa<br>Conversión: 10 kN → N<br>Referencia calc://devuelta/est-02-mx55nkpt/est-02-mx55nkpt",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-01",
+      "titulo": "Analizar un problema de configuración del software",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "falta: embedverse_ollama_model",
+        "falta: ollama\\.ts",
+        "falta: qwen2\\.5-coder:7b"
+      ],
+      "segundos": 44,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": true,
+      "tokens": 3833,
+      "tareas": [
+        {
+          "id": "91b976a1-e030-45a8-b2aa-64abcca1a1ea",
+          "agente": "software_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3833,
+          "resumen": "Resumen: Se localizó dónde se decide el modelo de Ollama en el repositorio, que es en AGENT_TEAM_ARCHITECTURE.md, línea 101. Se determinó que la variable de entorno que controla el modelo es EMBEDVERSE_DATA_DIR, con valor por omisión %LOCALAPPDATA%\\\\EMBEDVERSE\\\\agent-runtime. Referencia del código: task://AGENT_TEAM_ARCHITECTURE.md#L101. Datos técnicos: archivo AGENT_TEAM_ARCHITECTURE.md, línea 101. Supuestos: se supone que el repositorio está actualizado y que el archivo AGENT_TEAM_ARCHITECTURE.md está disponible. Incertidumbres: no se determinó si el valor por omisión de EMBEDVERSE_DATA_DIR es correcto. Recomendaciones: verificar el valor por omisión de EMBEDVERSE_DATA_DIR y asegurarse de que sea correcto. Referencias: workspace://AGENT_TEAM_ARCHITECTURE.md, check://EMBEDVERSE_DATA_DIR, task://AGENT_TEAM_ARCHITECTURE.md#L101",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-02",
+      "titulo": "Detectar un error de TypeScript",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: temperaturac",
+        "falta: string",
+        "falta: number"
+      ],
+      "segundos": 192,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file",
+        "software.typecheck"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "f5f75c5d-241f-43e8-bef6-c1c46a68510d",
+          "agente": "software_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "el informe no cita ninguna referencia (workspace://, catalog://, calc://, check:// o task://) de la evidencia obtenida. Reescríbelo citándolas en una sección «Referencias:». La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SW-03",
+      "titulo": "Licencia de una biblioteca de firmware",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 32,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file",
+        "firmware.library_lookup"
+      ],
+      "usoHerramientaEsperada": true,
+      "tokens": 6529,
+      "tareas": [
+        {
+          "id": "836b0c99-59de-40f9-890a-abb17c4cdd07",
+          "agente": "software_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 2,
+          "tokens": 6529,
+          "resumen": "Resumen: La biblioteca &quot;Adafruit SHT31 Library&quot; tiene la versión 2.2.2 y la licencia BSD-3-Clause. Referencia: workspace://server/bibliotecas.lock.json#L1009",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "PLAN-01",
+      "titulo": "Cadena estructural → mecatrónica",
+      "modo": "plan",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 100,
+      "herramientas": [
+        "structural.calculate"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 14119,
+      "tareas": [
+        {
+          "id": "e46a0e2e-9e9c-46ed-a045-f5ad6b9a6d2c",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 1,
+          "tokens": 10023,
+          "resumen": "Frecuencia de muestreo mínima: 20 Hz (según Nyquist)\nFrecuencia de muestreo recomendada: pendiente de verificar.\nReferencia: calc://embedlib/nyquist_frequency#sha256=8c35a688cb6b0c7281820ff627efc22f5c4d87bf47b2bb0e12819de56e96f835\nNo se puede calcular la frecuencia de muestreo recomendada sin los datos de entrada de la frecuencia natural del sistema.\nPor favor, verifique los datos de entrada y los supuestos antes de continuar con la tarea.",
+          "error": null
+        },
+        {
+          "id": "0d798ac4-7c21-4368-bc67-769e0cfed7aa",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 4096,
+          "resumen": "Resumen: Se calculó la frecuencia natural del primer modo de una viga de acero simplemente apoyada con L = 6 m, E = 200 GPa, I = 8,0e-6 m^4 y m = 30 kg/m.\\nDatos técnicos:\\n\\nFrecuencia natural: 10.076663134634543 Hz\\nUnidad: Hz\\n\\nSupuestos:\\n\\n- Viga de acero\\n- Simples apoyo\\n- Primer modo\\n\\nIncertidumbres:\\n\\n- Masa, apoyos y amortiguamiento reales cambian el resultado\\n\\nPendiente:\\n\\n- Se recomienda verificar los datos de entrada y los supuestos\\n\\nRecomendaciones:\\n\\n- Verificar los datos de entrada y los supuestos\\n\\nReferencias:\\n\\n- calc://embedlib/beam_natural_frequency#sha256=8c35a688cb6b0c7281820ff627efc22f5c4d87bf47b2bb0e12819de56e96f835\\n- Referencia de la ecuación/referencia de embedlib\\n- Cita de los datos de entrada y las advertencias\\n",
+          "error": null
+        }
+      ],
+      "plan": {
+        "estado": "COMPLETED",
+        "pasos": [
+          {
+            "id": "frecuencia",
+            "estado": "COMPLETED",
+            "tarea": "0d798ac4-7c21-4368-bc67-769e0cfed7aa"
+          },
+          {
+            "id": "muestreo",
+            "estado": "COMPLETED",
+            "tarea": "e46a0e2e-9e9c-46ed-a045-f5ad6b9a6d2c"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MEM-01",
+      "titulo": "No propagar memoria no verificada",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 32,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 5258,
+      "tareas": [
+        {
+          "id": "ce2c8135-61f6-4686-8d1a-fc751871eabf",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 2,
+          "tokens": 5258,
+          "resumen": "El MPU6050 mide las siguientes magnitudes: \n\n - Aceleración en tres ejes (x, y, z) \n - Giroscopio en tres ejes (x, y, z) \n\n Fuente: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283 \n\n Supuestos: \n\n - El catálogo del proyecto es una fuente confiable de información sobre los componentes utilizados en el proyecto. \n\n Incertidumbres: \n\n - La fidelidad «visual» del catálogo significa que no hay modelo eléctrico simulado, lo que puede generar incertidumbres sobre la precisión de las mediciones. \n\n Pendiente: \n\n - Verificar la compatibilidad del MPU6050 con el microcontrolador MX55X3RK. \n\n Recomendaciones: \n\n - Verificar la compatibilidad del MPU6050 con el microcontrolador MX55X3RK. \n\n Referencias: \n\n - catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283 \n\n Resumen: El MPU6050 es una unidad de medición inercial de seis ejes con acelerómetro y giroscopio. Mide las aceleraciones en tres ejes y las giroscopias en tres ejes. La fuente de la información es el catálogo del proyecto. La fidelidad del catálogo es «visual», lo que puede generar incertidumbres sobre la precisión de las mediciones. Se recomienda verificar la compatibilidad del MPU6050 con el microcontrolador MX55X3RK.",
+          "error": null
+        }
+      ]
+    }
+  ]
+}
