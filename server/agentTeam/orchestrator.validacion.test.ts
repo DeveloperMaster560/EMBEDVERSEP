@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AgentOrchestrator, looksLikeUnexecutedAction } from './orchestrator.js';
 import { AgentRuntime } from './runtime.js';
 import type { AgentModelProvider, ChatMessage } from './providers/ollama.js';
+import type { CreateTaskInput } from '../../src/agent-team/contracts.js';
 
 const directories: string[] = [];
 afterEach(async () => {
@@ -31,13 +32,13 @@ function proveedor(respuestas: string[], vistos: ChatMessage[][] = []): AgentMod
   };
 }
 
-async function correr(goal: string, provider: AgentModelProvider) {
+async function correr(goal: string, provider: AgentModelProvider, extra: Partial<CreateTaskInput> = {}) {
   const directory = await mkdtemp(join(tmpdir(), 'embedverse-agent-valid-'));
   directories.push(directory);
   const runtime = await AgentRuntime.open(directory);
   const orchestrator = new AgentOrchestrator({ runtime, workspaceRoot: process.cwd(), provider });
   await orchestrator.start();
-  const task = await runtime.createTask({ projectId: 'casa-demo', goal, assignedAgentId: 'structural_engineer', expectedResult: 'Informe.' });
+  const task = await runtime.createTask({ projectId: 'casa-demo', goal, assignedAgentId: 'structural_engineer', expectedResult: 'Informe.', ...extra });
   orchestrator.enqueue(task.id);
   await orchestrator.waitForIdle();
   return { runtime, task: runtime.getTask(task.id)! };
@@ -131,16 +132,31 @@ describe('auditoría del runtime (20/11/2026)', () => {
 });
 
 describe('criterios objetivos de cierre', () => {
-  it('si el objetivo nombra a otro agente, no se cierra sin haberle delegado', async () => {
+  it('si la tarea exige delegar (requiredDelegations), no se cierra sin haberlo hecho', async () => {
     const vistos: ChatMessage[][] = [];
     const { runtime, task } = await correr(
       'Pide a software_engineer que verifique la biblioteca del sensor (lee proyectos/casa-demo/proyecto.json).',
       proveedor(['No hay registros; investiga tú (workspace://proyectos/casa-demo/proyecto.json).'], vistos),
+      { requiredDelegations: ['software_engineer'] },
     );
     expect(task.state).toBe('WAITING_FOR_HUMAN');
     const razones = runtime.listEvents({ taskId: task.id }).filter((e) => e.type === 'agent.invalid_response').map((e) => String(e.payload.reason));
     expect(razones[0]).toMatch(/software_engineer/);
     expect(vistos[1].at(-1)?.content).toMatch(/team_delegate_task/);
+  });
+
+  it('nombrar a otro agente en el objetivo ya no obliga a delegar (antes se deducía de la frase)', async () => {
+    const { task } = await correr(
+      'Explica qué haría software_engineer con proyectos/casa-demo/proyecto.json.',
+      proveedor(['Lo revisaría con sus herramientas (workspace://proyectos/casa-demo/proyecto.json).']),
+    );
+    expect(task.state).toBe('COMPLETED');
+  });
+
+  it('si tras un recordatorio sigue sin citar referencias, se cierra añadiendo la evidencia real y marcándolo', async () => {
+    const { task } = await correr('Lee proyectos/casa-demo/proyecto.json', proveedor(['Todo correcto.']));
+    expect(task.state).toBe('COMPLETED');
+    expect(task.result?.summary).toMatch(/añadidas por el orquestador.*workspace:\/\/proyectos\/casa-demo\/proyecto\.json/);
   });
 
   it('un informe sin ninguna referencia no se acepta cuando la tarea exige evidencia', async () => {
@@ -174,7 +190,7 @@ describe('delegación pendiente', () => {
         return { message: { role: 'assistant', content: 'Se ha delegado a software_engineer (workspace://x).' }, promptTokens: 1, completionTokens: 1 };
       },
     };
-    const { task } = await correr('Delega a software_engineer que revise proyectos/casa-demo/proyecto.json.', provider);
+    const { task } = await correr('Delega a software_engineer que revise proyectos/casa-demo/proyecto.json.', provider, { requiredDelegations: ['software_engineer'] });
     expect(task.state).toBe('WAITING_FOR_HUMAN');
     expect(ofrecidas[0]).toContain('workspace_read_file');
     expect(ofrecidas[1]).toEqual(['team_delegate_task']);
@@ -197,7 +213,7 @@ describe('ausencia contradicha por la búsqueda', () => {
 });
 
 describe('memoria pedida', () => {
-  it('si el objetivo pide guardar en la memoria y no se hizo, no se cierra y se ofrece solo team_knowledge_record', async () => {
+  it('si la tarea exige memoria (mustRecordKnowledge) y no se hizo, no se cierra y se ofrece solo team_knowledge_record', async () => {
     const ofrecidas: string[][] = [];
     const provider: AgentModelProvider = {
       name: 'ollama', model: 'prueba',
@@ -207,7 +223,7 @@ describe('memoria pedida', () => {
         return { message: { role: 'assistant', content: 'Hecho (workspace://proyectos/casa-demo/proyecto.json).' }, promptTokens: 1, completionTokens: 1 };
       },
     };
-    const { task } = await correr('Revisa proyectos/casa-demo/proyecto.json y guarda lo verificado en la memoria del equipo.', provider);
+    const { task } = await correr('Revisa proyectos/casa-demo/proyecto.json y guarda lo verificado en la memoria del equipo.', provider, { mustRecordKnowledge: true });
     expect(task.state).toBe('WAITING_FOR_HUMAN');
     expect(ofrecidas[1]).toEqual(['team_knowledge_record']);
   });

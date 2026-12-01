@@ -16,6 +16,7 @@ server.listen(port, AGENT_RUNTIME_HOST, () => {
   console.log(`EMBEVERSE Agent Runtime disponible en http://${AGENT_RUNTIME_HOST}:${port}`);
   console.log(`Datos locales: ${defaultAgentDataDirectory()}`);
   console.log(`Proveedor local: Ollama · ${orchestrator.status().model} · ${orchestrator.status().available ? 'disponible' : 'esperando configuración'}`);
+  console.log(`Modelos por agente: ${Object.entries(orchestrator.models()).map(([a, m]) => `${a}=${m}`).join(', ')}`);
 });
 
 let closing = false;

@@ -41,8 +41,10 @@ describe('memoria de conocimiento del equipo', () => {
     const k = await KnowledgeStore.open(await dir());
     await expect(k.record({ ...SHT31, verificationLevel: 'HUMAN_REVIEWED' })).rejects.toThrow(/solo una persona/);
     await expect(k.record({ ...SHT31, verificationLevel: 'COMPUTATIONAL' })).rejects.toThrow(/COMPUTATIONAL/);
-    const ok = await k.record({ ...SHT31, verificationLevel: 'COMPUTATIONAL' }, new Set(['workspace://server/bibliotecas.lock.json#L10']));
-    expect(ok.verificationLevel).toBe('COMPUTATIONAL');
+    // Una lectura de archivo no es un cálculo: COMPUTATIONAL exige calc:// de la tarea.
+    await expect(k.record({ ...SHT31, verificationLevel: 'COMPUTATIONAL' }, new Set(['workspace://server/bibliotecas.lock.json#L10']))).rejects.toThrow(/calc:\/\//);
+    const ok = await k.record({ ...SHT31, verificationLevel: 'SOURCE_VERIFIED' }, new Set(SHT31.sourceRefs));
+    expect(ok.verificationLevel).toBe('SOURCE_VERIFIED');
     await expect(k.record({ ...SHT31, createdBy: 'human', verificationLevel: 'HUMAN_REVIEWED' })).rejects.toThrow(/verifiedBy/);
     const h = await k.record({ ...SHT31, createdBy: 'human', verificationLevel: 'HUMAN_REVIEWED', verifiedBy: 'Ing. responsable', supersedes: ok.id });
     expect(h.verificationLevel).toBe('HUMAN_REVIEWED');

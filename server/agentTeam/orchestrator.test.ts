@@ -82,7 +82,7 @@ describe('AgentOrchestrator', () => {
     await orchestrator.waitForIdle();
     expect(runtime.getTask(task.id)).toMatchObject({
       state: 'WAITING_FOR_HUMAN',
-      error: { code: 'AGENT_EXECUTION_FAILED', message: 'Modelo no instalado.' },
+      error: { code: 'PROVIDER_UNAVAILABLE', message: 'Modelo no instalado.' },
     });
     await orchestrator.close();
     await runtime.close();

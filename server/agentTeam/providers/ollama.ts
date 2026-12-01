@@ -52,6 +52,8 @@ export interface ProviderStatus {
   reason?: string;
   /** Dónde corre el modelo: «local» o el equipo Tailscale. */
   donde?: string;
+  /** El fallo puede resolverse solo (Ollama caído, ocupado o lento); un modelo no instalado no. */
+  transient?: boolean;
 }
 
 export interface AgentModelProvider {
@@ -65,6 +67,8 @@ export interface AgentModelProvider {
     maxOutputTokens: number;
     /** Exige llamar a la única herramienta ofrecida (sin informe final). */
     requireTool?: boolean;
+    /** Esquema JSON de salida cuando no se ofrecen herramientas (p. ej. el planificador). */
+    format?: Record<string, unknown>;
   }): Promise<ModelResponse>;
 }
 
@@ -187,17 +191,18 @@ export class OllamaProvider implements AgentModelProvider {
         method: 'GET',
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(2_000)]) : AbortSignal.timeout(2_000),
       });
-      if (!response.ok) return { provider: this.name, model: this.model, available: false, reason: `Ollama respondió ${response.status}.` };
+      if (!response.ok) return { provider: this.name, model: this.model, available: false, transient: response.status >= 500, reason: `Ollama respondió ${response.status}.` };
       const body = await response.json() as { models?: { name?: string; model?: string }[] };
       const found = body.models?.some((item) => item.name === this.model || item.model === this.model) ?? false;
       return found
         ? { provider: this.name, model: this.model, available: true, donde: this.donde }
-        : { provider: this.name, model: this.model, available: false, donde: this.donde, reason: `El modelo ${this.model} no está instalado en Ollama (${this.donde}).` };
+        : { provider: this.name, model: this.model, available: false, transient: false, donde: this.donde, reason: `El modelo ${this.model} no está instalado en Ollama (${this.donde}).` };
     } catch (error) {
       return {
         provider: this.name,
         model: this.model,
         available: false,
+        transient: true,
         donde: this.donde,
         reason: error instanceof Error ? `${error.message} (${this.donde})` : `No se pudo conectar a Ollama (${this.donde}).`,
       };
@@ -210,6 +215,7 @@ export class OllamaProvider implements AgentModelProvider {
     signal: AbortSignal;
     maxOutputTokens: number;
     requireTool?: boolean;
+    format?: Record<string, unknown>;
   }): Promise<ModelResponse> {
     const toolNames = input.tools.map(({ function: fn }) => fn.name);
     // Con UNA sola herramienta ofrecida (el orquestador exige ese paso) la gramática obliga a
@@ -238,7 +244,7 @@ export class OllamaProvider implements AgentModelProvider {
       // obligaba al modelo a inventar una herramienta («none») o unos argumentos.
       required: ['action', 'content'],
       additionalProperties: false,
-    } : undefined;
+    } : input.format;
     const response = await this.fetcher(this.endpoint('/api/chat'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -254,7 +260,7 @@ export class OllamaProvider implements AgentModelProvider {
     });
     if (!response.ok) {
       const detail = (await response.text()).slice(0, 2_000);
-      throw new Error(`Ollama respondió ${response.status}: ${detail || response.statusText}`);
+      throw Object.assign(new Error(`Ollama respondió ${response.status}: ${detail || response.statusText}`), { transient: response.status >= 500 || response.status === 429 });
     }
     const raw = await response.text();
     if (Buffer.byteLength(raw) > 1024 * 1024) throw new Error('La respuesta de Ollama supera 1 MiB.');

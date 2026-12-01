@@ -1,6 +1,11 @@
 import { KnowledgeStore, type NewKnowledge } from './knowledgeStore.js';
 import { randomUUID } from 'node:crypto';
 import type {
+  AgentPlan,
+  AgentPlanStep,
+  CreatePlanInput,
+  PlanState,
+  PlanStepState,
   AgentEvent,
   AgentMessage,
   AgentPatchProposal,
@@ -10,6 +15,7 @@ import type {
   CreateTaskInput,
   KnowledgeRecord,
   TaskState,
+  VerificationLevel,
 } from '../../src/agent-team/contracts.js';
 import { getAgentDefinition } from '../../src/agent-team/registry.js';
 import { enforceBudget } from '../../src/agent-team/policy.js';
@@ -18,6 +24,13 @@ import { AgentEventStore, type AgentEventDraft } from './eventStore.js';
 
 const MAX_TEXT_LENGTH = 8_000;
 const MAX_CONTEXT_REFS = 100;
+const MAX_PLAN_STEPS = 8;
+const STEP_ID = /^[a-z0-9][a-z0-9_-]{0,39}$/;
+const PLAN_STATES: readonly PlanState[] = ['RUNNING', 'BLOCKED', 'COMPLETED', 'FAILED', 'CANCELLED'];
+const STEP_STATES: readonly PlanStepState[] = ['WAITING', 'READY', 'RUNNING', 'BLOCKED', 'COMPLETED', 'FAILED', 'CANCELLED', 'SKIPPED'];
+const PLAN_TERMINAL: readonly PlanState[] = ['COMPLETED', 'FAILED', 'CANCELLED'];
+
+export type TaskTransitionListener = (task: AgentTask, from: TaskState) => void | Promise<void>;
 
 function isPatchState(value: unknown): value is AgentPatchState {
   return value === 'PENDING_APPROVAL' || value === 'APPROVED' || value === 'REJECTED'
@@ -97,12 +110,17 @@ export interface TransitionTaskOptions {
 export class AgentRuntime {
   private readonly tasks = new Map<string, AgentTask>();
   private readonly patchProposals = new Map<string, AgentPatchProposal>();
+  private readonly plans = new Map<string, AgentPlan>();
+  private readonly listeners = new Set<TaskTransitionListener>();
   private readonly store: AgentEventStore;
+  /** Carpeta local de datos del runtime (registro, memoria, contextos de proyecto). */
+  readonly dataDirectory: string;
   /** Memoria de conocimiento del equipo (archivo aparte del registro de eventos). */
   readonly knowledge: KnowledgeStore;
 
-  private constructor(store: AgentEventStore, knowledge: KnowledgeStore) {
+  private constructor(store: AgentEventStore, knowledge: KnowledgeStore, dataDirectory: string) {
     this.store = store;
+    this.dataDirectory = dataDirectory;
     this.knowledge = knowledge;
     this.replay();
   }
@@ -111,7 +129,7 @@ export class AgentRuntime {
     // El registro toma el bloqueo del directorio; la memoria se abre después, ya protegida por él.
     const store = await AgentEventStore.open(dataDirectory);
     try {
-      return new AgentRuntime(store, await KnowledgeStore.open(dataDirectory));
+      return new AgentRuntime(store, await KnowledgeStore.open(dataDirectory), dataDirectory);
     } catch (error) {
       await store.close();
       throw error;
@@ -133,6 +151,25 @@ export class AgentRuntime {
         evidenceRefs: record.sourceRefs.filter((r) => r.startsWith('workspace://') || r.startsWith('project://')),
       });
     }
+    return record;
+  }
+
+  /** Revisión humana de un registro de memoria (queda en el registro de eventos). */
+  async reviewKnowledge(id: string, input: { verificationLevel: VerificationLevel; verifiedBy: string; note?: string; content?: string }): Promise<KnowledgeRecord> {
+    const record = await this.knowledge.review(id, input);
+    await this.recordSystemEvent({
+      projectId: record.projectId ?? 'global', subjectId: record.id, type: 'knowledge.reviewed',
+      payload: { action: 'review', knowledgeId: record.id, supersedes: id, verificationLevel: record.verificationLevel, verifiedBy: input.verifiedBy, note: input.note ?? null },
+    });
+    return record;
+  }
+
+  async retractKnowledge(id: string, input: { by: string; reason: string }): Promise<KnowledgeRecord> {
+    const record = await this.knowledge.retract(id, input);
+    await this.recordSystemEvent({
+      projectId: record.projectId ?? 'global', subjectId: record.id, type: 'knowledge.reviewed',
+      payload: { action: 'retract', knowledgeId: record.id, supersedes: id, by: input.by, reason: input.reason },
+    });
     return record;
   }
 
@@ -164,6 +201,25 @@ export class AgentRuntime {
         if (task && typeof event.payload.approvalId === 'string' && !task.approvalIds.includes(event.payload.approvalId)) {
           task.approvalIds.push(event.payload.approvalId);
         }
+      } else if (event.type === 'plan.created') {
+        const plan = event.payload.plan as AgentPlan | undefined;
+        if (plan && typeof plan.id === 'string') this.plans.set(plan.id, structuredClone(plan));
+      } else if (event.type === 'plan.state_changed') {
+        const plan = this.plans.get(event.taskId);
+        if (plan && PLAN_STATES.includes(event.payload.to as PlanState)) {
+          plan.state = event.payload.to as PlanState;
+          plan.updatedAt = event.timestamp;
+          if (typeof event.payload.reason === 'string') plan.reason = event.payload.reason;
+        }
+      } else if (event.type === 'plan.step_changed') {
+        const plan = this.plans.get(event.taskId);
+        const step = plan?.steps.find((s) => s.id === event.payload.stepId);
+        if (plan && step) {
+          if (STEP_STATES.includes(event.payload.state as PlanStepState)) step.state = event.payload.state as PlanStepState;
+          if (typeof event.payload.taskId === 'string') step.taskId = event.payload.taskId;
+          if (typeof event.payload.attempts === 'number') step.attempts = event.payload.attempts;
+          plan.updatedAt = event.timestamp;
+        }
       } else if (event.type === 'patch.proposed') {
         const proposal = event.payload.proposal;
         if (typeof proposal === 'object' && proposal !== null && !Array.isArray(proposal)) {
@@ -194,6 +250,14 @@ export class AgentRuntime {
     if (!agent) throw new AgentInputError(`No existe el agente ${input.assignedAgentId}.`);
     if (input.requestedBy && input.requestedBy !== 'human' && !getAgentDefinition(input.requestedBy)) {
       throw new AgentInputError(`No existe el agente solicitante ${input.requestedBy}.`);
+    }
+    for (const id of input.requiredDelegations ?? []) {
+      if (!getAgentDefinition(id)) throw new AgentInputError(`requiredDelegations contiene un agente desconocido: ${id}.`);
+      if (id === input.assignedAgentId) throw new AgentInputError('Una tarea no puede exigir delegarse a su propio agente.');
+    }
+    if (input.planId) {
+      const plan = this.plans.get(input.planId);
+      if (!plan || !plan.steps.some((s) => s.id === input.planStepId)) throw new AgentInputError('La tarea apunta a un paso de plan inexistente.');
     }
     if (input.contextRefs && input.contextRefs.length > MAX_CONTEXT_REFS) {
       throw new AgentInputError(`Una tarea admite como máximo ${MAX_CONTEXT_REFS} referencias de contexto.`);
@@ -235,6 +299,10 @@ export class AgentRuntime {
       attempt: 0,
       ...(input.parentTaskId ? { parentTaskId: input.parentTaskId } : {}),
       ...(input.cycleKey ? { cycleKey: boundedText(input.cycleKey, 'La clave de ciclo', 240) } : {}),
+      ...(input.planId ? { planId: input.planId } : {}),
+      ...(input.planStepId ? { planStepId: input.planStepId } : {}),
+      ...(input.requiredDelegations?.length ? { requiredDelegations: [...new Set(input.requiredDelegations)] } : {}),
+      ...(input.mustRecordKnowledge ? { mustRecordKnowledge: true } : {}),
       approvalIds: [],
     };
     await this.append({
@@ -294,7 +362,116 @@ export class AgentRuntime {
     };
     if (to === 'IN_PROGRESS') delete updated.error;
     this.tasks.set(taskId, updated);
+    for (const listener of this.listeners) await listener(structuredClone(updated), from);
     return structuredClone(updated);
+  }
+
+  /** Avisa de cada cambio de estado de una tarea (lo usa el coordinador de planes). */
+  onTaskTransition(listener: TaskTransitionListener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  // ── Planes ──────────────────────────────────────────────────────────────
+
+  async createPlan(input: CreatePlanInput, requestedBy: 'human' | AgentId = 'human'): Promise<AgentPlan> {
+    const projectId = boundedText(input.projectId, 'El identificador del proyecto', 120);
+    const title = boundedText(input.title, 'El título del plan', 200);
+    if (!Array.isArray(input.steps) || !input.steps.length || input.steps.length > MAX_PLAN_STEPS) {
+      throw new AgentInputError(`Un plan necesita entre 1 y ${MAX_PLAN_STEPS} pasos.`);
+    }
+    const ids = new Set<string>();
+    const steps: AgentPlanStep[] = input.steps.map((raw) => {
+      const id = typeof raw.id === 'string' ? raw.id.trim() : '';
+      if (!STEP_ID.test(id) || ids.has(id)) throw new AgentInputError(`Identificador de paso inválido o repetido: «${id}» (minúsculas, cifras, - o _; máx. 40).`);
+      ids.add(id);
+      if (!getAgentDefinition(raw.agentId)) throw new AgentInputError(`El paso ${id} asigna un agente desconocido.`);
+      const contextRefs = Array.isArray(raw.contextRefs) ? raw.contextRefs.map(String).slice(0, 20) : [];
+      return {
+        id,
+        agentId: raw.agentId,
+        goal: boundedText(String(raw.goal ?? ''), `El objetivo del paso ${id}`, 4_000),
+        expectedResult: boundedText(String(raw.expectedResult ?? ''), `El resultado esperado del paso ${id}`, 2_000),
+        dependsOn: Array.isArray(raw.dependsOn) ? [...new Set(raw.dependsOn.map(String))] : [],
+        requiresEvidence: raw.requiresEvidence ?? true,
+        mustRecordKnowledge: raw.mustRecordKnowledge === true,
+        contextRefs,
+        state: 'WAITING',
+        attempts: 0,
+      };
+    });
+    for (const step of steps) {
+      for (const dep of step.dependsOn) {
+        if (!ids.has(dep)) throw new AgentInputError(`El paso ${step.id} depende de un paso inexistente: ${dep}.`);
+        if (dep === step.id) throw new AgentInputError(`El paso ${step.id} no puede depender de sí mismo.`);
+      }
+    }
+    // Sin ciclos: orden topológico completo.
+    const pendientes = new Map(steps.map((s) => [s.id, new Set(s.dependsOn)]));
+    while (pendientes.size) {
+      const libres = [...pendientes].filter(([, deps]) => [...deps].every((d) => !pendientes.has(d))).map(([id]) => id);
+      if (!libres.length) throw new AgentInputError('Las dependencias del plan forman un ciclo.');
+      for (const id of libres) pendientes.delete(id);
+    }
+    const priority = input.priority ?? 'NORMAL';
+    if (!['LOW', 'NORMAL', 'HIGH', 'URGENT'].includes(priority)) throw new AgentInputError('Prioridad de plan no reconocida.');
+    const now = new Date().toISOString();
+    const plan: AgentPlan = {
+      schemaVersion: 1, id: randomUUID(), projectId, title, priority, requestedBy,
+      state: 'RUNNING', steps, createdAt: now, updatedAt: now,
+    };
+    await this.append({ projectId, taskId: plan.id, type: 'plan.created', actor: requestedBy, payload: { plan }, correlationId: plan.id });
+    this.plans.set(plan.id, plan);
+    return structuredClone(plan);
+  }
+
+  getPlan(planId: string): AgentPlan | undefined {
+    const plan = this.plans.get(planId);
+    return plan ? structuredClone(plan) : undefined;
+  }
+
+  listPlans(projectId?: string): AgentPlan[] {
+    return [...this.plans.values()]
+      .filter((plan) => !projectId || plan.projectId === projectId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .map((plan) => structuredClone(plan));
+  }
+
+  async updatePlanStep(planId: string, stepId: string, change: { state?: PlanStepState; taskId?: string; attempts?: number }): Promise<AgentPlan> {
+    const plan = this.plans.get(planId);
+    const step = plan?.steps.find((s) => s.id === stepId);
+    if (!plan || !step) throw new AgentNotFoundError(`No existe el paso ${stepId} del plan ${planId}.`);
+    if (PLAN_TERMINAL.includes(plan.state)) throw new AgentConflictError(`El plan ya terminó (${plan.state}).`);
+    const event = await this.append({
+      projectId: plan.projectId, taskId: plan.id, type: 'plan.step_changed', actor: 'system',
+      payload: { stepId, ...change }, correlationId: plan.id,
+    });
+    if (change.state) step.state = change.state;
+    if (change.taskId) step.taskId = change.taskId;
+    if (change.attempts !== undefined) step.attempts = change.attempts;
+    plan.updatedAt = event.timestamp;
+    return structuredClone(plan);
+  }
+
+  async transitionPlan(planId: string, to: PlanState, actor: 'human' | 'system', reason?: string): Promise<AgentPlan> {
+    const plan = this.plans.get(planId);
+    if (!plan) throw new AgentNotFoundError(`No existe el plan ${planId}.`);
+    if (PLAN_TERMINAL.includes(plan.state)) throw new AgentConflictError(`El plan ya terminó (${plan.state}).`);
+    if (plan.state === to) return structuredClone(plan);
+    const motivo = reason ? boundedText(reason, 'El motivo', 1_000) : undefined;
+    const event = await this.append({
+      projectId: plan.projectId, taskId: plan.id, type: 'plan.state_changed', actor,
+      payload: { from: plan.state, to, ...(motivo ? { reason: motivo } : {}) }, correlationId: plan.id,
+    });
+    plan.state = to;
+    plan.updatedAt = event.timestamp;
+    if (motivo) plan.reason = motivo;
+    return structuredClone(plan);
+  }
+
+  /** Evento de sistema que no pertenece a una tarea concreta (p. ej. un plan). */
+  async recordSystemEvent(input: { projectId: string; subjectId: string; type: AgentEventDraft['type']; payload: Record<string, unknown> }): Promise<AgentEvent> {
+    return this.append({ projectId: input.projectId, taskId: input.subjectId, type: input.type, actor: 'system', payload: input.payload, correlationId: input.subjectId });
   }
 
   getTask(taskId: string): AgentTask | undefined {

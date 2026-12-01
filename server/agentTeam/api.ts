@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import type { AgentId, TaskState } from '../../src/agent-team/contracts.js';
+import type { AgentId, TaskState, VerificationLevel } from '../../src/agent-team/contracts.js';
 import type { TaskPriority } from '../../src/agent-team/contracts.js';
 import { AGENT_REGISTRY } from '../../src/agent-team/registry.js';
 import { TASK_STATES } from '../../src/agent-team/contracts.js';
@@ -74,6 +74,16 @@ function taskState(value: unknown): value is TaskState {
 
 function taskPriority(value: unknown): value is TaskPriority {
   return value === 'LOW' || value === 'NORMAL' || value === 'HIGH' || value === 'URGENT';
+}
+
+function verificationLevel(value: unknown): value is VerificationLevel {
+  return typeof value === 'string' && ['UNVERIFIED', 'COMPUTATIONAL', 'SOURCE_VERIFIED', 'HUMAN_REVIEWED', 'PHYSICALLY_VERIFIED'].includes(value);
+}
+
+function requireJson(request: IncomingMessage): void {
+  if (!request.headers['content-type']?.toLowerCase().startsWith('application/json')) {
+    throw Object.assign(new Error('Content-Type debe ser application/json.'), { status: 415 });
+  }
 }
 
 function agentId(value: unknown): value is AgentId {
@@ -153,7 +163,7 @@ export function createAgentTeamServer(
         return;
       }
       if (request.method === 'GET' && url.pathname === '/api/agent-team/provider') {
-        send(response, 200, { provider: options.orchestrator?.status() ?? null }, allowedOrigin);
+        send(response, 200, { provider: options.orchestrator?.status() ?? null, models: options.orchestrator?.models() ?? null }, allowedOrigin);
         return;
       }
       if (request.method === 'GET' && url.pathname === '/api/agent-team/tasks') {
@@ -192,6 +202,7 @@ export function createAgentTeamServer(
             ...(category ? { category: category as never } : {}),
             projectId: url.searchParams.get('projectId') ?? undefined,
             limit: Number(url.searchParams.get('limit') ?? 20) || 20,
+            ...(verificationLevel(url.searchParams.get('minLevel')) ? { minLevel: url.searchParams.get('minLevel') as VerificationLevel } : {}),
           }),
           total: runtime.knowledge.size,
         }, allowedOrigin);
@@ -216,6 +227,102 @@ export function createAgentTeamServer(
         } catch (error) {
           throw Object.assign(error instanceof Error ? error : new Error('Registro no válido.'), { status: 400 });
         }
+        return;
+      }
+      // Revisión humana de la memoria: única vía a HUMAN_REVIEWED / PHYSICALLY_VERIFIED.
+      const knowledgeActionMatch = request.method === 'POST' ? url.pathname.match(/^\/api\/agent-team\/knowledge\/([0-9a-f-]{36})\/(review|retract)$/i) : null;
+      if (knowledgeActionMatch) {
+        requireJson(request);
+        const body = record(await readJson(request));
+        const by = typeof body.verifiedBy === 'string' ? body.verifiedBy.trim() : typeof body.by === 'string' ? body.by.trim() : '';
+        if (!by || by.length > 100) throw Object.assign(new Error('Indica quién revisa (verifiedBy, máx. 100 caracteres).'), { status: 400 });
+        let nuevo;
+        if (knowledgeActionMatch[2].toLowerCase() === 'review') {
+          if (!verificationLevel(body.verificationLevel)) throw Object.assign(new Error('verificationLevel no es un nivel reconocido.'), { status: 400 });
+          if (body.content !== undefined && (typeof body.content !== 'string' || !body.content.trim())) throw Object.assign(new Error('content debe ser texto.'), { status: 400 });
+          if (typeof body.content === 'string') assertNoCredentialMaterial(body.content);
+          nuevo = await runtime.reviewKnowledge(knowledgeActionMatch[1], {
+            verificationLevel: body.verificationLevel, verifiedBy: by,
+            ...(typeof body.note === 'string' && body.note.trim() ? { note: body.note.trim().slice(0, 1_000) } : {}),
+            ...(typeof body.content === 'string' ? { content: body.content } : {}),
+          });
+        } else {
+          if (typeof body.reason !== 'string' || !body.reason.trim()) throw Object.assign(new Error('Retirar exige un motivo (reason).'), { status: 400 });
+          nuevo = await runtime.retractKnowledge(knowledgeActionMatch[1], { by, reason: body.reason.slice(0, 1_000) });
+        }
+        send(response, 201, { record: nuevo }, allowedOrigin);
+        return;
+      }
+      // Planes: pasos explícitos con dependencias.
+      if (request.method === 'GET' && url.pathname === '/api/agent-team/plans') {
+        send(response, 200, { plans: runtime.listPlans(url.searchParams.get('projectId') ?? undefined) }, allowedOrigin);
+        return;
+      }
+      if (request.method === 'POST' && url.pathname === '/api/agent-team/plans/propose') {
+        if (!options.orchestrator) throw Object.assign(new Error('El orquestador todavía no está disponible.'), { status: 503 });
+        requireJson(request);
+        const body = record(await readJson(request));
+        if (typeof body.projectId !== 'string' || typeof body.goal !== 'string') throw Object.assign(new Error('projectId y goal son obligatorios.'), { status: 400 });
+        assertNoCredentialMaterial(body.goal);
+        const propuesta = await options.orchestrator.proposePlan({ projectId: body.projectId, goal: body.goal });
+        if (body.execute === true && propuesta.proposal && !propuesta.errors.length) {
+          const plan = await options.orchestrator.createPlan(propuesta.proposal);
+          send(response, 201, { ...propuesta, plan }, allowedOrigin);
+          return;
+        }
+        send(response, 200, propuesta, allowedOrigin);
+        return;
+      }
+      if (request.method === 'POST' && url.pathname === '/api/agent-team/plans') {
+        if (!options.orchestrator) throw Object.assign(new Error('El orquestador todavía no está disponible.'), { status: 503 });
+        requireJson(request);
+        const body = record(await readJson(request));
+        if (typeof body.projectId !== 'string' || typeof body.title !== 'string' || !Array.isArray(body.steps)) {
+          throw Object.assign(new Error('projectId, title y steps son obligatorios.'), { status: 400 });
+        }
+        if (body.priority !== undefined && !taskPriority(body.priority)) throw Object.assign(new Error('priority no es una prioridad reconocida.'), { status: 400 });
+        const steps = body.steps.map((item) => {
+          const s = record(item);
+          if (typeof s.id !== 'string' || !agentId(s.agentId) || typeof s.goal !== 'string' || typeof s.expectedResult !== 'string') {
+            throw Object.assign(new Error('Cada paso necesita id, agentId, goal y expectedResult.'), { status: 400 });
+          }
+          if (s.dependsOn !== undefined && (!Array.isArray(s.dependsOn) || !s.dependsOn.every((d) => typeof d === 'string'))) {
+            throw Object.assign(new Error('dependsOn debe ser una lista de ids de paso.'), { status: 400 });
+          }
+          if (s.contextRefs !== undefined && (!Array.isArray(s.contextRefs) || !s.contextRefs.every((d) => typeof d === 'string'))) {
+            throw Object.assign(new Error('contextRefs debe ser una lista de referencias.'), { status: 400 });
+          }
+          assertNoCredentialMaterial(s.goal);
+          return {
+            id: s.id, agentId: s.agentId, goal: s.goal, expectedResult: s.expectedResult,
+            dependsOn: (s.dependsOn as string[] | undefined) ?? [],
+            ...(s.contextRefs ? { contextRefs: s.contextRefs as string[] } : {}),
+            ...(typeof s.requiresEvidence === 'boolean' ? { requiresEvidence: s.requiresEvidence } : {}),
+            ...(typeof s.mustRecordKnowledge === 'boolean' ? { mustRecordKnowledge: s.mustRecordKnowledge } : {}),
+          };
+        });
+        const plan = await options.orchestrator.createPlan({
+          projectId: body.projectId, title: body.title, steps,
+          ...(body.priority ? { priority: body.priority } : {}),
+        });
+        send(response, 201, { plan }, allowedOrigin);
+        return;
+      }
+      const planMatch = url.pathname.match(/^\/api\/agent-team\/plans\/([0-9a-f-]{36})(\/cancel)?$/i);
+      if (planMatch && request.method === 'GET' && !planMatch[2]) {
+        const plan = runtime.getPlan(planMatch[1]);
+        if (!plan) throw new AgentNotFoundError('No existe ese plan.');
+        const tasks = plan.steps.map((s) => (s.taskId ? runtime.getTask(s.taskId) : undefined)).filter(Boolean);
+        send(response, 200, { plan, tasks }, allowedOrigin);
+        return;
+      }
+      if (planMatch && request.method === 'POST' && planMatch[2]) {
+        if (!options.orchestrator) throw Object.assign(new Error('El orquestador todavía no está disponible.'), { status: 503 });
+        requireJson(request);
+        const body = record(await readJson(request));
+        if (!runtime.getPlan(planMatch[1])) throw new AgentNotFoundError('No existe ese plan.');
+        const plan = await options.orchestrator.cancelPlan(planMatch[1], typeof body.reason === 'string' ? body.reason.slice(0, 1_000) : undefined);
+        send(response, 200, { plan }, allowedOrigin);
         return;
       }
       if (request.method === 'GET' && url.pathname === '/api/agent-team/patch-proposals') {
@@ -264,6 +371,13 @@ export function createAgentTeamServer(
         if (body.requiresEvidence !== undefined && typeof body.requiresEvidence !== 'boolean') {
           throw Object.assign(new Error('requiresEvidence debe ser verdadero o falso.'), { status: 400 });
         }
+        if (body.requiredDelegations !== undefined
+          && (!Array.isArray(body.requiredDelegations) || !body.requiredDelegations.every(agentId))) {
+          throw Object.assign(new Error('requiredDelegations debe ser una lista de agentes registrados.'), { status: 400 });
+        }
+        if (body.mustRecordKnowledge !== undefined && typeof body.mustRecordKnowledge !== 'boolean') {
+          throw Object.assign(new Error('mustRecordKnowledge debe ser verdadero o falso.'), { status: 400 });
+        }
         const contextFiles = projectContextFiles(body.contextFiles);
         if (contextFiles.length && body.boardId !== 'arduino-uno' && body.boardId !== 'esp32-devkit') {
           throw Object.assign(new Error('boardId debe identificar una placa compatible cuando se adjunta firmware.'), { status: 400 });
@@ -280,6 +394,8 @@ export function createAgentTeamServer(
           requestedBy: 'human',
           ...(body.priority ? { priority: body.priority } : {}),
           ...(body.contextRefs ? { contextRefs: body.contextRefs as string[] } : {}),
+          ...(body.requiredDelegations ? { requiredDelegations: body.requiredDelegations as AgentId[] } : {}),
+          ...(typeof body.mustRecordKnowledge === 'boolean' ? { mustRecordKnowledge: body.mustRecordKnowledge } : {}),
         });
         if (contextFiles.length) options.orchestrator?.attachProjectContext(task.id, contextFiles, body.boardId as string);
         options.orchestrator?.enqueue(task.id);

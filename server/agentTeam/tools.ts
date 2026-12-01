@@ -4,6 +4,7 @@ import path from 'node:path';
 import type { AgentId } from '../../src/agent-team/contracts.js';
 import { assertNoCredentialMaterial } from '../../src/agent-team/security.js';
 import type { ChatToolSchema } from './providers/ollama.js';
+import { createDomainTools, defaultCommandRunner, type CommandRunner, type EvidenceKind } from './domainTools.js';
 
 const MAX_FILE_BYTES = 128 * 1024;
 /** Por lectura. Con 2.000 un agente veía el 2 % de bibliotecas.lock.json y daba por ausente el resto. */
@@ -27,6 +28,8 @@ export interface ToolEvidence {
   text: string;
   evidenceRefs: string[];
   summary: string;
+  /** Tipo de evidencia: fuente consultada, cálculo reproducible o verificación ejecutada. */
+  kind?: EvidenceKind;
 }
 
 interface RegisteredTool {
@@ -74,7 +77,7 @@ export class WorkspaceToolRegistry {
   private readonly rootPromise: Promise<string>;
   private readonly tools: ReadonlyMap<string, RegisteredTool>;
 
-  constructor(workspaceRoot: string) {
+  constructor(workspaceRoot: string, options: { runner?: CommandRunner; domainTools?: boolean } = {}) {
     this.rootPromise = realpath(workspaceRoot);
     const agents: readonly AgentId[] = ['structural_engineer', 'software_engineer', 'mechatronics_engineer'];
     this.tools = new Map<string, RegisteredTool>([
@@ -115,7 +118,15 @@ export class WorkspaceToolRegistry {
         allowedAgents: agents,
         execute: (args) => this.searchTool(args),
       }],
+      // Herramientas propias de cada especialista (domainTools.ts).
+      ...(options.domainTools === false ? [] : createDomainTools(path.resolve(workspaceRoot), options.runner ?? defaultCommandRunner)
+        .map((tool) => [tool.id, { schema: tool.schema, allowedAgents: tool.allowedAgents, execute: tool.execute }] as [string, RegisteredTool])),
     ]);
+  }
+
+  /** Nombres de función ofrecidos al modelo para un agente. */
+  functionNamesForAgent(agentId: AgentId): string[] {
+    return this.listForAgent(agentId).map((tool) => tool.function.name);
   }
 
   listForAgent(agentId: AgentId): ChatToolSchema[] {
@@ -143,7 +154,7 @@ export class WorkspaceToolRegistry {
     assertNoCredentialMaterial(args);
     const result = await tool.execute(args);
     assertNoCredentialMaterial(result.text);
-    return result;
+    return { ...result, kind: result.kind ?? 'source' };
   }
 
   private async resolvePath(relativePath: string): Promise<{ absolute: string; display: string }> {
