@@ -35,8 +35,51 @@ const tools = [
         goal: { type: 'string', minLength: 1, maxLength: 8_000 },
         expectedResult: { type: 'string', maxLength: 8_000 },
         projectId: { type: 'string', maxLength: 120 },
+        requiredDelegations: { type: 'array', items: { type: 'string', enum: agentIds }, description: 'Especialistas a los que la tarea DEBE delegar antes de cerrar.' },
+        mustRecordKnowledge: { type: 'boolean', description: 'La tarea debe guardar lo verificado en la memoria del equipo.' },
       },
     },
+  },
+  {
+    name: 'embedverse_create_plan',
+    description: 'Crea y ejecuta un plan: pasos explícitos (agente, objetivo, resultado esperado, dependencias). Cada paso recibe el informe compacto de los pasos de los que depende. Usa solo los especialistas necesarios.',
+    inputSchema: {
+      type: 'object', required: ['title', 'steps'], additionalProperties: false,
+      properties: {
+        title: { type: 'string', maxLength: 200 },
+        projectId: { type: 'string', maxLength: 120 },
+        priority: { type: 'string', enum: ['LOW', 'NORMAL', 'HIGH', 'URGENT'] },
+        steps: {
+          type: 'array', minItems: 1, maxItems: 8,
+          items: {
+            type: 'object', required: ['id', 'agentId', 'goal', 'expectedResult'], additionalProperties: false,
+            properties: {
+              id: { type: 'string', pattern: '^[a-z0-9][a-z0-9_-]{0,39}$' },
+              agentId: { type: 'string', enum: agentIds },
+              goal: { type: 'string', maxLength: 4_000 },
+              expectedResult: { type: 'string', maxLength: 2_000 },
+              dependsOn: { type: 'array', items: { type: 'string' } },
+              mustRecordKnowledge: { type: 'boolean' },
+            },
+          },
+        },
+      },
+    },
+  },
+  {
+    name: 'embedverse_propose_plan',
+    description: 'Pide al modelo local que proponga un plan para un objetivo. NO lo ejecuta: devuelve la propuesta validada para revisarla y crearla con embedverse_create_plan. Puede tardar varios minutos.',
+    inputSchema: { type: 'object', required: ['goal'], additionalProperties: false, properties: { goal: { type: 'string', maxLength: 4_000 }, projectId: { type: 'string', maxLength: 120 } } },
+  },
+  {
+    name: 'embedverse_get_plan',
+    description: 'Estado de un plan, de cada paso y de sus tareas.',
+    inputSchema: { type: 'object', required: ['planId'], additionalProperties: false, properties: { planId: { type: 'string', format: 'uuid' } } },
+  },
+  {
+    name: 'embedverse_cancel_plan',
+    description: 'Cancela un plan activo y sus tareas en curso.',
+    inputSchema: { type: 'object', required: ['planId'], additionalProperties: false, properties: { planId: { type: 'string', format: 'uuid' }, reason: { type: 'string', maxLength: 1_000 } } },
   },
   {
     name: 'embedverse_list_events',
@@ -52,6 +95,7 @@ const tools = [
         query: { type: 'string', maxLength: 500 },
         category: { type: 'string', enum: ['project', 'technical', 'component', 'error', 'solution', 'decision'] },
         projectId: { type: 'string', maxLength: 120 },
+        minLevel: { type: 'string', enum: ['UNVERIFIED', 'COMPUTATIONAL', 'SOURCE_VERIFIED', 'HUMAN_REVIEWED', 'PHYSICALLY_VERIFIED'], description: 'Nivel mínimo de verificación.' },
       },
     },
   },
@@ -72,16 +116,22 @@ function send(message) {
   process.stdout.write(`${JSON.stringify(message)}\n`);
 }
 
-async function api(pathname, init) {
+async function api(pathname, init, timeoutMs = 15_000) {
   let response;
   try {
-    response = await fetch(`${API}${pathname}`, { ...init, signal: AbortSignal.timeout(15_000) });
+    response = await fetch(`${API}${pathname}`, { ...init, signal: AbortSignal.timeout(timeoutMs) });
   } catch {
     throw new Error('El runtime EMBEVERSE no está activo. Ejecuta "npm run agent:start" en el repositorio y vuelve a intentarlo.');
   }
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.error ?? `El runtime respondió HTTP ${response.status}.`);
   return result;
+}
+
+function proyecto(args) {
+  if (typeof args.projectId === 'string' && args.projectId.trim()) return args.projectId.trim();
+  const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+  return path.basename(path.resolve(root)).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 120) || 'claude-code';
 }
 
 function requireObject(value) {
@@ -115,18 +165,43 @@ async function callTool(name, rawArgs) {
     case 'embedverse_submit_task': {
       if (!agentIds.includes(args.agentId)) throw new Error('agentId debe ser uno de los tres agentes registrados.');
       if (typeof args.goal !== 'string' || !args.goal.trim()) throw new Error('goal es obligatorio.');
-      const root = process.env.CLAUDE_PROJECT_DIR || process.cwd();
-      const inferredId = path.basename(path.resolve(root)).toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 120) || 'claude-code';
       return api('/tasks', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          projectId: typeof args.projectId === 'string' && args.projectId.trim() ? args.projectId.trim() : inferredId,
+          projectId: proyecto(args),
           assignedAgentId: args.agentId,
           goal: args.goal.trim(),
           expectedResult: typeof args.expectedResult === 'string' && args.expectedResult.trim() ? args.expectedResult.trim() : 'Informe breve con hallazgos verificados, referencias, acciones y limitaciones.',
           requiresEvidence: true,
+          ...(Array.isArray(args.requiredDelegations) ? { requiredDelegations: args.requiredDelegations } : {}),
+          ...(typeof args.mustRecordKnowledge === 'boolean' ? { mustRecordKnowledge: args.mustRecordKnowledge } : {}),
         }),
+      });
+    }
+    case 'embedverse_create_plan': {
+      if (!Array.isArray(args.steps) || !args.steps.length) throw new Error('steps es obligatorio.');
+      return api('/plans', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ projectId: proyecto(args), title: String(args.title ?? ''), steps: args.steps, ...(args.priority ? { priority: args.priority } : {}) }),
+      });
+    }
+    case 'embedverse_propose_plan': {
+      if (typeof args.goal !== 'string' || !args.goal.trim()) throw new Error('goal es obligatorio.');
+      return api('/plans/propose', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ projectId: proyecto(args), goal: args.goal.trim() }),
+      }, 900_000);
+    }
+    case 'embedverse_get_plan': {
+      if (!args.planId) throw new Error('planId es obligatorio.');
+      return api(`/plans/${encodeURIComponent(String(args.planId))}`);
+    }
+    case 'embedverse_cancel_plan': {
+      if (!args.planId) throw new Error('planId es obligatorio.');
+      return api(`/plans/${encodeURIComponent(String(args.planId))}/cancel`, {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ reason: typeof args.reason === 'string' ? args.reason : 'Cancelado desde Claude Code por solicitud del usuario.' }),
       });
     }
     case 'embedverse_list_events': {
@@ -135,7 +210,7 @@ async function callTool(name, rawArgs) {
     }
     case 'embedverse_search_knowledge': {
       const query = new URLSearchParams();
-      for (const k of ['query', 'category', 'projectId']) if (typeof args[k] === 'string' && args[k]) query.set(k, args[k]);
+      for (const k of ['query', 'category', 'projectId', 'minLevel']) if (typeof args[k] === 'string' && args[k]) query.set(k, args[k]);
       return api(`/knowledge${query.size ? `?${query}` : ''}`);
     }
     case 'embedverse_cancel_task': {

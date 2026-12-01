@@ -263,3 +263,66 @@ La **colaboración funciona mecánicamente**: hay delegaciones reales con tarea 
    - dejar de compartir, en el PC: `compartir-ollama.ps1 -Detener`.
 
 **Qué viaja por la red:** el prompt de cada turno, es decir, extractos del repositorio y de la tarea, del Mac al PC propio, dentro de Tailscale. No sale a otros hosts.
+
+## 17. Especialización, planes y memoria por niveles (01/12/2026)
+
+Diagnóstico completo en `AGENT_TEAM_DIAGNOSTICO.md`. Resumen de lo que cambió:
+
+### Ejecución
+
+- **Cola por prioridad** (`taskQueue.ts`): URGENT > HIGH > NORMAL > LOW, por orden de llegada dentro de cada una.
+- **Concurrencia**: `EMBEDVERSE_AGENT_CONCURRENCY` (1 por omisión, máx. 4). Con un solo modelo en CPU, más de 1 solo reparte la misma CPU; tiene sentido con GPU o con modelos distintos por agente.
+- **Reintentos**: fallos transitorios de Ollama (conexión rechazada o cortada, 5xx, 429, tiempo agotado) se reintentan `budget.maxRetries` veces con espera 2 s → 4 s → 8 s (máx. 30 s). Cada intento queda como `agent.provider_retry`. Un error no transitorio no se reintenta.
+- **Reinicio**: una tarea `IN_PROGRESS` al arrancar se vuelve a encolar (evento `runtime.error` con `RUNTIME_RESTARTED`), como máximo `maxRetries` veces. `EMBEDVERSE_AGENT_RESUME_ON_START=manual` conserva el comportamiento anterior (pasa a supervisión humana).
+- **Contexto del proyecto** persistido en `<datos>/contextos/<tarea>.json` (permisos 0600) y borrado al terminar la tarea.
+- **Limpieza**: al llegar a COMPLETED/FAILED/CANCELLED se libera todo el estado temporal de la tarea (`internalState()` lo expone para diagnóstico).
+- Los errores fuera del bucle del agente se registran (`runtime.error`, `ORCHESTRATOR_ERROR`) en lugar de perderse.
+
+### Informes
+
+Cada resultado guarda `result.report` estructurado (resumen, datos técnicos, supuestos, incertidumbres, pendientes, recomendaciones, archivos, evidencias, nivel de verificación). A la tarea padre y a los pasos siguientes de un plan llega un **informe compacto** (≤ 2.400 caracteres, prioriza líneas con datos); el completo se lee por tramos con `team_read_report`. Antes el informe iba entero dos veces (~28.000 caracteres).
+
+### Planes (`planCoordinator.ts`)
+
+Un plan declara sus pasos: `{id, agentId, goal, expectedResult, dependsOn[]}` (1–8 pasos, sin ciclos). Cada paso arranca cuando sus dependencias terminan y recibe sus informes como `task://`. Estados: paso `WAITING → RUNNING ⇄ BLOCKED → COMPLETED | SKIPPED | CANCELLED | FAILED`; plan `RUNNING ⇄ BLOCKED → COMPLETED | FAILED | CANCELLED`. Todo queda en el registro de eventos y continúa tras un reinicio.
+
+`requiredDelegations` y `mustRecordKnowledge` en la tarea sustituyen la deducción por frases del objetivo («pide a software_engineer…», «guarda en la memoria…»).
+
+| Endpoint | Uso |
+|---|---|
+| `GET /api/agent-team/plans?projectId=` | Lista planes |
+| `POST /api/agent-team/plans` | Crea y ejecuta un plan |
+| `GET /api/agent-team/plans/:id` | Plan y tareas de sus pasos |
+| `POST /api/agent-team/plans/:id/cancel` | Cancela plan y tareas en curso |
+| `POST /api/agent-team/plans/propose` | El modelo propone un plan validado; no se ejecuta salvo `execute: true` |
+
+### Herramientas propias (todas de solo lectura)
+
+| Agente | Herramientas |
+|---|---|
+| structural_engineer | `structural_calculate` (embedlib: frecuencia natural, viga, inercias, esfuerzo, combinaciones, RMS, pico, frecuencia dominante), `unit_convert` |
+| mechatronics_engineer | `components_lookup` (catálogo `src/domain/catalog.ts`), `electrical_check_compatibility`, `electronics_calculate` (embedlib), `firmware_library_lookup`, `unit_convert` |
+| software_engineer | `software_typecheck` (tsc), `software_run_tests` (vitest), `software_lint` (oxlint), `software_git_inspect`, `software_dependencies`, `firmware_library_lookup` |
+
+embedlib se llama con `python -I server/agentTeam/python/embedlib_bridge.py` (lista blanca de funciones, solo números). Ubicación: `EMBEDVERSE_EMBEDLIB` o `~/embedlib/src`; intérprete: `EMBEDVERSE_PYTHON` o `py -3`/`python` en Windows. Los comandos se ejecutan sin shell, con entorno mínimo (sin variables de credenciales) y tiempo límite.
+
+Antes de aceptar un informe, el orquestador pide **una vez** al agente que calcule con su herramienta si da números con unidad física sin cálculo, que consulte el catálogo si nombra un componente que está en él sin haberlo consultado, y que cite referencias. Si tras el recordatorio sigue sin citarlas, añade las referencias reales de la tarea marcadas como «añadidas por el orquestador».
+
+### Memoria por niveles
+
+| Nivel | Quién | Requisito |
+|---|---|---|
+| UNVERIFIED | agente | — (hipótesis; **no se inyecta** en el prompt) |
+| COMPUTATIONAL | agente | cita un `calc://` obtenido en la misma tarea |
+| SOURCE_VERIFIED | agente | cita `workspace://`, `catalog://`, `project://` o `check://` de la misma tarea |
+| HUMAN_REVIEWED / PHYSICALLY_VERIFIED | persona | `POST /knowledge/:id/review` con `verifiedBy` |
+
+Un registro idéntico no se duplica; uno con el mismo asunto y contenido distinto exige `supersedes`. Un agente no puede corregir lo revisado por una persona. `POST /knowledge/:id/retract` retira un registro (sale de las búsquedas; el historial se conserva). Revisión y retirada quedan como `knowledge.reviewed`. Los COMPUTATIONAL antiguos sin `calc://` cuentan como SOURCE_VERIFIED si tienen una fuente, o UNVERIFIED si no. La revisión humana **no** está en el MCP a propósito: ningún agente debe poder marcar algo como revisado por una persona.
+
+### Modelo por agente
+
+`EMBEDVERSE_OLLAMA_MODEL_STRUCTURAL`, `_MECHATRONICS`, `_SOFTWARE` o `EMBEDVERSE_AGENT_MODELS='{"structural_engineer":"qwen3:8b"}'`. Si el modelo de un agente no está instalado, la tarea usa el de por omisión y lo registra (`MODEL_FALLBACK`). No se descarga nada automáticamente. Cambiar un modelo exige antes compararlo con el banco.
+
+### Banco permanente
+
+`node scripts/agentes/banco.mjs --modelo <modelo> [--casos MEC-01,EST-01] [--etiqueta …]` levanta un runtime aislado (datos temporales, puerto 5185), ejecuta los casos de `tests/agent-team/banco/casos.json` y guarda el resultado en `tests/agent-team/resultados/`. `--comparar A.json B.json` compara dos corridas. Cada caso documenta su fundamento (valor de referencia y de dónde sale).
