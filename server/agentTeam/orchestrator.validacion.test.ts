@@ -13,7 +13,9 @@ import type { AgentModelProvider, ChatMessage } from './providers/ollama.js';
 import type { CreateTaskInput } from '../../src/agent-team/contracts.js';
 
 const directories: string[] = [];
+const runtimes: AgentRuntime[] = [];
 afterEach(async () => {
+  for (const r of runtimes.splice(0)) await r.close().catch(() => undefined);
   await Promise.all(directories.splice(0).map((d) => rm(d, { recursive: true, force: true })));
 });
 
@@ -36,6 +38,7 @@ async function correr(goal: string, provider: AgentModelProvider, extra: Partial
   const directory = await mkdtemp(join(tmpdir(), 'embedverse-agent-valid-'));
   directories.push(directory);
   const runtime = await AgentRuntime.open(directory);
+  runtimes.push(runtime);
   const orchestrator = new AgentOrchestrator({ runtime, workspaceRoot: process.cwd(), provider });
   await orchestrator.start();
   const task = await runtime.createTask({ projectId: 'casa-demo', goal, assignedAgentId: 'structural_engineer', expectedResult: 'Informe.', ...extra });
