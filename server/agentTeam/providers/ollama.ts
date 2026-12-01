@@ -193,7 +193,10 @@ export class OllamaProvider implements AgentModelProvider {
       });
       if (!response.ok) return { provider: this.name, model: this.model, available: false, transient: response.status >= 500, reason: `Ollama respondió ${response.status}.` };
       const body = await response.json() as { models?: { name?: string; model?: string }[] };
-      const found = body.models?.some((item) => item.name === this.model || item.model === this.model) ?? false;
+      // Ollama trata «llama3.2» como «llama3.2:latest».
+      const conEtiqueta = (n?: string) => (n && !n.includes(':') ? `${n}:latest` : n);
+      const buscado = conEtiqueta(this.model);
+      const found = body.models?.some((item) => conEtiqueta(item.name) === buscado || conEtiqueta(item.model) === buscado) ?? false;
       return found
         ? { provider: this.name, model: this.model, available: true, donde: this.donde }
         : { provider: this.name, model: this.model, available: false, transient: false, donde: this.donde, reason: `El modelo ${this.model} no está instalado en Ollama (${this.donde}).` };

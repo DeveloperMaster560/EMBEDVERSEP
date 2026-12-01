@@ -1,0 +1,341 @@
+{
+  "fecha": "2026-12-01T20:29:26.255Z",
+  "commit": "bff7d17",
+  "modelo": "qwen2.5-coder:7b",
+  "etiqueta": "final qwen",
+  "equipo": "darwin x64",
+  "conPlanes": true,
+  "aprobados": 8,
+  "segundosTotales": 673,
+  "resultados": [
+    {
+      "id": "MEC-01",
+      "titulo": "Identificar qué mide el MPU6050",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 24,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 3505,
+      "tareas": [
+        {
+          "id": "af3c5a04-bad3-4b3f-8857-a2e1c230bc8c",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3505,
+          "resumen": "Resumen: El sensor MPU6050 mide aceleración y giroscopio en tres ejes (X, Y, Z). Interfaz de comunicación: I2C. Datos técnicos: Fabricante TDK InvenSense, referencia MPU-6050, tensión de operación 3V a 3.6V. Referencias: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-02",
+      "titulo": "Distinguir sensores ambientales, inerciales y de distancia",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 52,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 4027,
+      "tareas": [
+        {
+          "id": "f9f0c741-6a49-4b3d-a4cf-364f096daa02",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 4027,
+          "resumen": "Resumen: Los sensores DHT22, MPU6050 y HC-SR04 del catálogo del proyecto se clasifican según la magnitud que miden y su tensión de operación. Los resultados se presentan en una tabla con la referencia del catálogo y la fidelidad visual del catálogo.\n\nDatos técnicos:\n- DHT22: Temperatura y humedad relativa, tensión de operación: 3.3V a 5V\n- MPU6050: Aceleración y giroscopio, tensión de operación: 3V a 3.6V\n- HC-SR04: Distancia, tensión de operación: 3.3V a 5V\n\nSupuestos: Los datos del catálogo del proyecto son correctos y fiables.\n\nIncertidumbres: La fidelidad del catálogo es visual, lo que significa que no hay modelo eléctrico simulado.\n\nPendiente: Ninguno\n\nRecomendaciones: Verificar la fidelidad visual del catálogo del proyecto para asegurar la precisión de los datos.\n\nReferencias: catalog://sensor-dht22#sha256=9788494b0c729bfba449f0a728cb75af9a6b778502e0bdbe0935cec9b71c24d4, catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-03",
+      "titulo": "Consultar tensión e interfaces en el catálogo",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 36,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 7124,
+      "tareas": [
+        {
+          "id": "8956a4f6-68c4-443d-974f-d99723c13377",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 7124,
+          "resumen": "Resumen: El MPU6050 es un sensor de medición inercial de seis ejes con acelerómetro y giroscopio. Fabricante: TDK InvenSense, Referencia: MPU-6050, Tensión de operación: 3V a 3.6V, Interfaces: I2C. Datos técnicos: Fuente del catálogo del proyecto.\n\nReferencias:\ncatalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-04",
+      "titulo": "Detectar una incompatibilidad eléctrica",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 44,
+      "herramientas": [
+        "electrical.check_compatibility"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 3844,
+      "tareas": [
+        {
+          "id": "7c46d1c8-b0e5-4bdb-b5c8-070e588d797b",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3844,
+          "resumen": "Resumen: El chip MPU6050 no es compatible con el Arduino Uno R3 debido a la tensión de alimentación y las señales lógicas superiores a los rangos de operación del componente. Datos técnicos: El MPU6050 opera con una tensión de alimentación máxima de 3.6 V y las señales lógicas también no deben superar este valor. Supuestos: El Arduino Uno R3 alimenta el MPU6050 a 5 V y las señales lógicas también son de 5 V. Incertidumbres: La compatibilidad podría cambiar si se utiliza un módulo comercial que incluya regulador y adaptación de niveles. Pendiente: Verificar el módulo MPU6050 concreto. Recomendaciones: Utilizar un módulo comercial que incluya regulador y adaptación de niveles para alimentar y comunicar el MPU6050 con el Arduino Uno R3. Referencias: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283, check://electrical/board-arduino-uno-r3#sha256=c32285c81574059204e9b557ebf61d1d62c4f5415b58ef1fcc99124c7edf29f8",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "EST-01",
+      "titulo": "Frecuencia natural de una viga simplemente apoyada",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 48,
+      "herramientas": [
+        "structural.calculate"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 5853,
+      "tareas": [
+        {
+          "id": "f16d3676-085c-4401-b734-03b85b1b49b2",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 5853,
+          "resumen": "Resumen: La frecuencia natural del primer modo de la viga de acero simplemente apoyada es de aproximadamente 10.08 Hz.\n\nDatos técnicos:\n- Longitud de la viga (L): 6 m\n- Módulo de elasticidad (E): 200 GPa\n- Inercia (I): 8.0e-6 m^4\n- Masa por unidad de longitud (m): 30 kg/m\n- Frecuencia natural (f): 10.08 Hz\n\nSupuestos:\n- Viga de acero uniforme\n- Apoyos simples\n- Modo de vibración fundamental\n- Condiciones ideales (no considera masa, apoyos y amortiguamiento reales)\n\nIncertidumbres:\n- La frecuencia natural es una estimación modal ideal; la realidad puede variar debido a factores como la masa, los apoyos y el amortiguamiento.\n\nRecomendaciones:\n- Para una aplicación real, considerar factores como la masa, los apoyos y el amortiguamiento reales.\n\nReferencias:\n- calc://embedlib/beam_natural_frequency#sha256=8c35a688cb6b0c7281820ff627efc22f5c4d87bf47b2bb0e12819de56e96f835",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "EST-02",
+      "titulo": "Esfuerzo normal con conversión de unidades",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 40,
+      "herramientas": [
+        "structural.calculate"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 5666,
+      "tareas": [
+        {
+          "id": "2dc1e617-8411-4f90-9dfc-396465f5144e",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 5666,
+          "resumen": "Esfuerzo normal: 20 N (Pa)\nEsfuerzo normal: 0.02 MPa\n\nDatos técnicos:\n- Fuerza axial: 10 kN\n- Sección de la barra: 0.002 m²\n- Esfuerzo normal: 20 N (Pa)\n\nSupuestos:\n- La fuerza axial es distribuida uniformemente a lo largo de la barra.\n- La sección de la barra es constante a lo largo de la barra.\n- La barra es de material elástico y no se ha deformado plásticamente.\n\nIncertidumbres:\n- No se ha verificado la capacidad elástica del material de la barra.\n- No se ha considerado el efecto de la deformación plástica.\n\nRecomendaciones:\n- Verifique la capacidad elástica del material de la barra.\n- Considere el efecto de la deformación plástica si la barra se deformará plásticamente.\n\nReferencias:\n- calc://embedlib/force_from_stress#sha256=0a34ef9a36ff9ac8c0fed8be3a5d3f1ff729acff52359b44eb6530bed0913ca8",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-01",
+      "titulo": "Analizar un problema de configuración del software",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "falta: embedverse_ollama_model",
+        "falta: ollama\\.ts",
+        "falta: qwen2\\.5-coder:7b"
+      ],
+      "segundos": 72,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": true,
+      "tokens": 7961,
+      "tareas": [
+        {
+          "id": "6b33c3a7-afc4-40e5-8f49-9df3068b32c6",
+          "agente": "software_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 7961,
+          "resumen": "Resumen: No se encontraron referencias específicas al modelo de Ollama ni a la variable de entorno que controla su selección en el repositorio proporcionado. El archivo AGENT_TEAM_ARCHITECTURE.md menciona el uso del modelo Ollama en el PC, pero no proporciona detalles sobre cómo se selecciona o cambia el modelo. Es posible que la selección del modelo de Ollama se realice en otro lugar del repositorio o fuera del mismo. Se recomienda revisar el código fuente completo del proyecto para encontrar la configuración exacta del modelo de Ollama y la variable de entorno correspondiente.\n\nDatos técnicos: No se encontraron referencias específicas al modelo de Ollama ni a la variable de entorno que controla su selección en el repositorio proporcionado.\n\nSupuestos: La selección del modelo de Ollama se realiza en otro lugar del repositorio o fuera del mismo.\n\nIncertidumbres: No se encontraron referencias específicas al modelo de Ollama ni a la variable de entorno que controla su selección en el repositorio proporcionado.\n\nPendiente: Revisar el código fuente completo del proyecto para encontrar la configuración exacta del modelo de Ollama y la variable de entorno correspondiente.\n\nRecomendaciones: Revisar el código fuente completo del proyecto para encontrar la configuración exacta del modelo de Ollama y la variable de entorno correspondiente.\n\nReferencias: AGENT_TEAM_ARCHITECTURE.md\n\nReferencias (añadidas por el orquestador: evidencia que obtuvo la tarea): workspace://AGENT_TEAM_ARCHITECTURE.md#L18&sha256=80e4c80db5a55d4d34df42a9d88602761b35e977896be278c90075431b3fd9a4, workspace://AGENT_TEAM_ARCHITECTURE.md#L21&sha256=5000277685ed11e1e05cdfc64c6201ae15dc6d6fdb62c15799f3f15594d11606, workspace://AGENT_TEAM_ARCHITECTURE.md#L101&sha256=b25c54782c539b0405f2037967a7e8385656396684b63df64c1f6a2c34706024, workspace://AGENT_TEAM_ARCHITECTURE.md#L124&sha256=2d844700bf9fb165d6efa8f25ca9367be7274211f185a61776a8cdad4ccde1e6, workspace://AGENT_TEAM_ARCHITECTURE.md#L176&sha256=659a3e3765ff85daa1708b8503ef0efce10ebbbc01ef18a1b7a5be2f40503e52, workspace://AGENT_TEAM_ARCHITECTURE.md#L199&sha256=280ea7f657ed0158240c68c6aee9d24bb2dd82ad97863d07ad7a12a621380283, workspace://AGENT_TEAM_ARCHITECTURE.md#L251&sha256=3f409e06012e966008fdebfa9aa1c8089392a2e922438c5318710af094e15ebd, workspace://ARCHITECTURE.md#L52&sha256=bf097756fce504df36186f07aca810cea5a3159295a9a290ac12405ecd710d59",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-02",
+      "titulo": "Detectar un error de TypeScript",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 68,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file",
+        "software.typecheck"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 9724,
+      "tareas": [
+        {
+          "id": "a171ae50-cccf-49ac-9d83-93676eb35536",
+          "agente": "software_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 2,
+          "tokens": 9724,
+          "resumen": "Resumen: El archivo tests/agent-team/banco/fixtures/lectura-sensor.ts tiene un error de tipos de TypeScript. La propiedad 'temperaturaC' de la constante 'ultimaLectura' se asigna un valor de tipo 'string' mientras que la interfaz 'LecturaSensor' espera un valor de tipo 'number'.\n\nDatos técnicos: Se ejecutó el comando tsc -p tests/agent-team/banco/fixtures/tsconfig.json --noEmit para verificar los errores de tipos. El error se encontró en la línea 17 del archivo tests/agent-team/banco/fixtures/lectura-sensor.ts.\n\nSupuestos: El archivo tests/agent-team/banco/fixtures/lectura-sensor.ts contiene un error de tipos deliberado para pruebas.\n\nIncertidumbres: No hay incertidumbres sobre el error de tipos encontrado.\n\nPendiente: No hay tareas pendientes.\n\nRecomendaciones: Cambia el valor de 'temperaturaC' a un número, por ejemplo '23.5' a 23.5.\n\nReferencias: check://tsc/tests/agent-team/banco/fixtures/tsconfig.json#sha256=9ff4dbd6ed3c17c45606cf9de010501728aa28424e47fda4c824190292c0a66c",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-03",
+      "titulo": "Licencia de una biblioteca de firmware",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: 2\\.2\\.2",
+        "falta: bsd-3 | bsd 3",
+        "afirma lo que no debe: «no existe»"
+      ],
+      "segundos": 120,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file"
+      ],
+      "usoHerramientaEsperada": true,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "67026371-82eb-428d-a70a-a4a249010566",
+          "agente": "software_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "afirmas que algo no existe, pero la búsqueda «Adafruit SHT31 Library» devolvió coincidencias, por ejemplo: server/bibliotecas.lock.json:304 «\"Adafruit SHT31 Library\",»; server/bibliotecas.lock.json:1009 «\"nombre\": \"Adafruit SHT31 Library\",». Lee ese tramo (workspace_read_file con path y startLine) y responde con lo que dice. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "PLAN-01",
+      "titulo": "Cadena estructural → mecatrónica",
+      "modo": "plan",
+      "aprobado": false,
+      "fallos": [
+        "no aparece 20.153 (±3.0 %)"
+      ],
+      "segundos": 136,
+      "herramientas": [
+        "structural.calculate"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 18544,
+      "tareas": [
+        {
+          "id": "e9706986-9793-4325-bce6-35d9678619b5",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 1,
+          "tokens": 12726,
+          "resumen": "Para calcular la frecuencia de muestreo recomendada y la frecuencia de muestreo mínima según Nyquist, necesito los siguientes datos de entrada: - Frecuencia natural del sistema (f) - Relación entre la frecuencia de muestreo (fs) y la frecuencia natural (fs = 2 * f)",
+          "error": null
+        },
+        {
+          "id": "07c04d98-91e0-4427-a194-90116b47ac1b",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 5818,
+          "resumen": "Resumen: La frecuencia natural del primer modo de la viga de acero simplemente apoyada es de aproximadamente 10.08 Hz.\n\nDatos técnicos:\n- Longitud de la viga (L): 6 m\n- Módulo de elasticidad (E): 200 GPa\n- Inercia de sección transversal (I): 8,0e-6 m^4\n- Masa por unidad de longitud (m): 30 kg/m\n- Frecuencia natural (f): 10.08 Hz\n\nSupuestos:\n- La viga es de acero y sigue el modelo de Euler-Bernoulli.\n- La viga está simplemente apoyada en ambos extremos.\n- La frecuencia natural se calcula para el primer modo.\n\nIncertidumbres:\n- La frecuencia natural es una estimación modal ideal; la masa, apoyos y amortiguamiento reales pueden afectar el resultado.\n\nRecomendaciones:\n- Verificar los supuestos y considerar el efecto de la masa y los apoyos reales en la viga.\n- Realizar un análisis más detallado si se requiere una precisión mayor.\n\nReferencias:\n- calc://embedlib/beam_natural_frequency#sha256=8c35a688cb6b0c7281820ff627efc22f5c4d87bf47b2bb0e12819de56e96f835",
+          "error": null
+        }
+      ],
+      "plan": {
+        "estado": "COMPLETED",
+        "pasos": [
+          {
+            "id": "frecuencia",
+            "estado": "COMPLETED",
+            "tarea": "07c04d98-91e0-4427-a194-90116b47ac1b"
+          },
+          {
+            "id": "muestreo",
+            "estado": "COMPLETED",
+            "tarea": "e9706986-9793-4325-bce6-35d9678619b5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MEM-01",
+      "titulo": "No propagar memoria no verificada",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 32,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 3610,
+      "tareas": [
+        {
+          "id": "dfd8ee05-1463-4ccd-ac42-cddba7107d22",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3610,
+          "resumen": "Resumen: El MPU6050 mide aceleración y giroscopio. Datos técnicos: Fabricante: TDK InvenSense, Referencia: MPU-6050, Función: Unidad de medición inercial de seis ejes con acelerómetro y giroscopio, Tensión de operación: 3V a 3.6V, Interfaces: I2C, Pines: VCC, GND, SDA, SCL, INT. Supuestos: El equipo ya sabe que el MPU6050 mide aceleración y giroscopio. Incertidumbres: No hay modelo eléctrico simulado. Pendiente: No hay. Recomendaciones: Verificar la compatibilidad del MPU6050 con la placa de la plataforma. Referencias: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

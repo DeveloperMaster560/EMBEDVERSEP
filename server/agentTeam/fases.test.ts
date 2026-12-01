@@ -599,3 +599,13 @@ describe('evidencia previa del especialista', () => {
     expect(previas.map((e) => e.payload.toolId)).toEqual(['workspace.search']);
   });
 });
+
+describe('nombre del modelo en Ollama', () => {
+  it('«llama3.2» encuentra «llama3.2:latest» y una etiqueta distinta no cuenta', async () => {
+    const { OllamaProvider } = await import('./providers/ollama.js');
+    const fetcher = (async () => new Response(JSON.stringify({ models: [{ name: 'llama3.2:latest' }, { name: 'qwen2.5-coder:7b' }] }), { status: 200 })) as typeof fetch;
+    expect((await new OllamaProvider({ model: 'llama3.2', fetcher }).status()).available).toBe(true);
+    expect((await new OllamaProvider({ model: 'qwen2.5-coder:7b', fetcher }).status()).available).toBe(true);
+    expect((await new OllamaProvider({ model: 'qwen2.5-coder:14b', fetcher }).status()).available).toBe(false);
+  });
+});
