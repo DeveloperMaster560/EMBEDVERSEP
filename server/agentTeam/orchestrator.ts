@@ -1385,10 +1385,17 @@ export class AgentOrchestrator {
     // Si el objetivo nombra un archivo y un término, primero se busca el término DENTRO de ese
     // archivo: en un archivo largo, la lectura solo muestra el principio y el modelo concluía
     // que el término no estaba (SHT31 en bibliotecas.lock.json, 20/11/2026).
+    // Si el agente tiene el catálogo y el objetivo nombra un componente que está en él, la
+    // fuente correcta es su ficha, no una búsqueda en todo el repositorio (banco 01/12/2026:
+    // con la búsqueda previa, el modelo nunca llegó a consultar el catálogo).
+    const delCatalogo = this.tools.functionNamesForAgent(task.assignedAgentId).includes('components_lookup')
+      ? (await this.nombresCatalogo()).find((n) => new RegExp(`(?<![\\w-])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`, 'i').test(task.goal))
+      : undefined;
     const actions = [
+      ...(delCatalogo ? [{ toolId: 'components.lookup', args: { query: delCatalogo } }] : []),
       ...(query && rutas[0] ? [{ toolId: 'workspace.search', args: { query, path: rutas[0] } }] : []),
       ...rutas.map((filePath) => ({ toolId: 'workspace.read_file', args: { path: filePath } })),
-      ...(query && !rutas[0] ? [{ toolId: 'workspace.search', args: { query } }] : []),
+      ...(query && !rutas[0] && !delCatalogo ? [{ toolId: 'workspace.search', args: { query } }] : []),
     ].slice(0, 2);
     if (!actions.length) return null;
 

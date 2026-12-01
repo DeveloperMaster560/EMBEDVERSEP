@@ -565,3 +565,26 @@ describe('cierre con números o componentes sin verificar', () => {
     expect(provider.llamadas[1].at(-1)?.content).toMatch(/components_lookup.*MPU6050/);
   });
 });
+
+describe('evidencia previa del especialista', () => {
+  it('si el objetivo nombra un componente del catálogo, el mecatrónico recibe su ficha (no una búsqueda global)', async () => {
+    const provider = guion(() => ({ content: 'Resumen: MPU6050 de TDK InvenSense, 3–3.6 V, I2C. Referencias: catalog://x' }));
+    const { runtime, orchestrator } = await montar(provider);
+    const t = await runtime.createTask(tarea('mechatronics_engineer', 'Consulta el MPU6050 en el catálogo.', { requiresEvidence: true }));
+    orchestrator.enqueue(t.id);
+    await orchestrator.waitForIdle();
+    const previas = runtime.listEvents({ taskId: t.id }).filter((e) => e.type === 'tool.requested' && e.payload.source === 'evidence_preflight');
+    expect(previas.map((e) => e.payload.toolId)).toEqual(['components.lookup']);
+    expect(provider.llamadas[0].at(-1)?.content).toMatch(/catalog:\/\//);
+    expect(runtime.getTask(t.id)?.state).toBe('COMPLETED');
+  });
+
+  it('el estructural, que no tiene catálogo, sigue con la búsqueda en el repositorio', async () => {
+    const { runtime, orchestrator } = await montar(guion(() => ({ content: 'Hecho (workspace://x).' })));
+    const t = await runtime.createTask(tarea('structural_engineer', 'Busca MPU6050 en la documentación.', { requiresEvidence: true }));
+    orchestrator.enqueue(t.id);
+    await orchestrator.waitForIdle();
+    const previas = runtime.listEvents({ taskId: t.id }).filter((e) => e.type === 'tool.requested' && e.payload.source === 'evidence_preflight');
+    expect(previas.map((e) => e.payload.toolId)).toEqual(['workspace.search']);
+  });
+});

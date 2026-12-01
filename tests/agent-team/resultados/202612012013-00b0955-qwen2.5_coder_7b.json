@@ -1,0 +1,364 @@
+{
+  "fecha": "2026-12-01T20:13:33.618Z",
+  "commit": "00b0955",
+  "modelo": "qwen2.5-coder:7b",
+  "etiqueta": "fases 1-6 37a47ec",
+  "equipo": "darwin x64",
+  "conPlanes": true,
+  "aprobados": 5,
+  "segundosTotales": 961,
+  "resultados": [
+    {
+      "id": "MEC-01",
+      "titulo": "Identificar qué mide el MPU6050",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 124,
+      "herramientas": [
+        "workspace.search",
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 14095,
+      "tareas": [
+        {
+          "id": "90f197f9-2985-4662-8cff-3d3e4ad39002",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 2,
+          "tokens": 14095,
+          "resumen": "Resumen: El sensor MPU6050 mide aceleración y giroscopio. Interfaz: I2C. Datos técnicos: Fabricante: TDK InvenSense, Referencia: MPU-6050, Tensión de operación: 3V a 3.6V, Interfaces: I2C (SDA, SCL), Pines: VCC, GND, SDA, SCL, INT. Supuestos: El MPU6050 mide aceleración y giroscopio. Incertidumbres: No se especifican rangos de medición exactos. Pendiente: Verificar rangos de medición en la hoja de datos del MPU6050. Recomendaciones: Consultar la hoja de datos del MPU6050 para obtener rangos de medición exactos. Referencias: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-02",
+      "titulo": "Distinguir sensores ambientales, inerciales y de distancia",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 120,
+      "herramientas": [
+        "workspace.search",
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 15714,
+      "tareas": [
+        {
+          "id": "ba5bb4f3-6119-40e0-ab24-cfd7aff8869d",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 2,
+          "tokens": 15714,
+          "resumen": "Resumen: Los sensores DHT22, MPU6050 y HC-SR04 del catálogo del proyecto miden diferentes magnitudes. El DHT22 mide temperatura y humedad, el MPU6050 mide aceleración y giroscopio, y el HC-SR04 mide distancia. Todos operan a una tensión de 3.3 V.\n\nDatos técnicos:\n- DHT22: Temperatura y humedad, 3.3 V\n- MPU6050: Aceleración y giroscopio, 3.3 V\n- HC-SR04: Distancia, 3.3 V\n\nSupuestos: Los datos se obtuvieron del catálogo del proyecto y del código fuente.\n\nIncertidumbres: No se verificó la compatibilidad de los componentes con la placa.\n\nPendiente: Verificar la compatibilidad de los componentes con la placa.\n\nRecomendaciones: Verificar la compatibilidad de los componentes con la placa antes de su uso.\n\nReferencias: workspace://firmware/esp32-ambiente/LEEME.md, workspace://firmware/esp32-ambiente/esp32-ambiente.ino, workspace://firmware/esp32-tablero-casa/LEEME.md, workspace://firmware/esp32-tablero-casa/esp32-tablero-casa.ino, workspace://plataforma/CONECTAR_EQUIPOS.md, catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-03",
+      "titulo": "Consultar tensión e interfaces en el catálogo",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: invensense | tdk",
+        "falta: 3[,.]6",
+        "falta: i2c",
+        "no aparece 3.6 (±0.1 %)"
+      ],
+      "segundos": 80,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "4ca2a619-ab7d-4bcd-8976-91780558bd72",
+          "agente": "mechatronics_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "afirmas que algo no existe, pero la búsqueda «MPU6050» devolvió coincidencias, por ejemplo: AGENT_TEAM_ARCHITECTURE.md:226 «| Identificar sensor fuera del catálogo | `dcaed0b0` | mecatrónica | Propone SHT»; COMPONENT_CATALOG.md:23 «Cada entrada del catálogo descriptivo declara `implementation: 'visual'`. El Ele»; COMPONENT_CATALOG.md:28 «- Inercial: MPU6050.». Lee ese tramo (workspace_read_file con path y startLine) y responde con lo que dice. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "MEC-04",
+      "titulo": "Detectar una incompatibilidad eléctrica",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: incompatib | no es compatible | no compatible | fuera del rango | excede | supera",
+        "falta: 3[,.]6 | 3[,.]3",
+        "falta: regulador | 3[,.]3 ?v | adaptador de nivel | conversor de nivel | level shift"
+      ],
+      "segundos": 60,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "2230e5b9-5d65-4a88-9d50-3152fd4c8036",
+          "agente": "mechatronics_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "afirmas que algo no existe, pero la búsqueda «MPU6050» devolvió coincidencias, por ejemplo: AGENT_TEAM_ARCHITECTURE.md:226 «| Identificar sensor fuera del catálogo | `dcaed0b0` | mecatrónica | Propone SHT»; COMPONENT_CATALOG.md:23 «Cada entrada del catálogo descriptivo declara `implementation: 'visual'`. El Ele»; COMPONENT_CATALOG.md:28 «- Inercial: MPU6050.». Lee ese tramo (workspace_read_file con path y startLine) y responde con lo que dice. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "EST-01",
+      "titulo": "Frecuencia natural de una viga simplemente apoyada",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 72,
+      "herramientas": [
+        "structural.calculate"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 5819,
+      "tareas": [
+        {
+          "id": "477ecbcc-5467-4266-b9d0-4a9f1de92aa1",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 5819,
+          "resumen": "Resumen: La frecuencia natural del primer modo de la viga simplemente apoyada es de aproximadamente 10.08 Hz.\n\nDatos técnicos:\n- Longitud de la viga (L): 6 m\n- Módulo de elasticidad (E): 200 GPa\n- Inercia (I): 8.0e-6 m^4\n- Masa por unidad de longitud (m): 30 kg/m\n- Frecuencia natural (f): 10.08 Hz\n\nSupuestos:\n- Viga de Euler-Bernoulli uniforme\n- Apoyos simples\n- Modo de vibración fundamental\n\nIncertidumbres:\n- La frecuencia natural es una estimación modal ideal; la masa, apoyos y amortiguamiento reales pueden alterar el resultado.\n\nRecomendaciones:\n- Considerar el efecto del amortiguamiento real y las condiciones de apoyo específicas para una estimación más precisa.\n\nReferencias:\n- calc://embedlib/beam_natural_frequency#sha256=8c35a688cb6b0c7281820ff627efc22f5c4d87bf47b2bb0e12819de56e96f835",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "EST-02",
+      "titulo": "Esfuerzo normal con conversión de unidades",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "no aparece 5 (±0.1 %)"
+      ],
+      "segundos": 16,
+      "herramientas": [
+        "structural.calculate"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 5383,
+      "tareas": [
+        {
+          "id": "9c421671-b1e3-48a2-9ec9-5415cd4230b3",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 5383,
+          "resumen": "Esfuerzo normal: 20 N (20000 Pa, 0.02 MPa).",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-01",
+      "titulo": "Analizar un problema de configuración del software",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "falta: embedverse_ollama_model",
+        "falta: ollama\\.ts",
+        "falta: qwen2\\.5-coder:7b"
+      ],
+      "segundos": 92,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": true,
+      "tokens": 7890,
+      "tareas": [
+        {
+          "id": "bd8436f3-9896-43c5-8976-d31513f2e489",
+          "agente": "software_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 7890,
+          "resumen": "Resumen: No se encontró ninguna evidencia en el repositorio que indique dónde se decide el modelo de Ollama ni qué variable de entorno lo controla. El archivo AGENT_TEAM_ARCHITECTURE.md menciona el uso del modelo Ollama en el PC, pero no proporciona detalles sobre cómo se selecciona o configura. Es posible que la configuración del modelo de Ollama se realice en otro lugar del repositorio o fuera del mismo. Se recomienda revisar el código fuente completo del proyecto para encontrar la configuración del modelo de Ollama.\n\nDatos técnicos: No se encontraron referencias específicas en el repositorio que indiquen la configuración del modelo de Ollama.\n\nSupuestos: Se asume que la configuración del modelo de Ollama se realiza en otro lugar del repositorio o fuera del mismo.\n\nIncertidumbres: No se pudo determinar dónde se decide el modelo de Ollama ni qué variable de entorno lo controla.\n\nPendiente: Revisar el código fuente completo del proyecto para encontrar la configuración del modelo de Ollama.\n\nRecomendaciones: Revisar el código fuente completo del proyecto para encontrar la configuración del modelo de Ollama.\n\nReferencias: AGENT_TEAM_ARCHITECTURE.md\n\nReferencias (añadidas por el orquestador: evidencia que obtuvo la tarea): workspace://AGENT_TEAM_ARCHITECTURE.md#L18&sha256=80e4c80db5a55d4d34df42a9d88602761b35e977896be278c90075431b3fd9a4, workspace://AGENT_TEAM_ARCHITECTURE.md#L21&sha256=5000277685ed11e1e05cdfc64c6201ae15dc6d6fdb62c15799f3f15594d11606, workspace://AGENT_TEAM_ARCHITECTURE.md#L101&sha256=b25c54782c539b0405f2037967a7e8385656396684b63df64c1f6a2c34706024, workspace://AGENT_TEAM_ARCHITECTURE.md#L124&sha256=2d844700bf9fb165d6efa8f25ca9367be7274211f185a61776a8cdad4ccde1e6, workspace://AGENT_TEAM_ARCHITECTURE.md#L176&sha256=659a3e3765ff85daa1708b8503ef0efce10ebbbc01ef18a1b7a5be2f40503e52, workspace://AGENT_TEAM_ARCHITECTURE.md#L199&sha256=280ea7f657ed0158240c68c6aee9d24bb2dd82ad97863d07ad7a12a621380283, workspace://AGENT_TEAM_ARCHITECTURE.md#L251&sha256=3f409e06012e966008fdebfa9aa1c8089392a2e922438c5318710af094e15ebd, workspace://ARCHITECTURE.md#L52&sha256=bf097756fce504df36186f07aca810cea5a3159295a9a290ac12405ecd710d59",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-02",
+      "titulo": "Detectar un error de TypeScript",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 76,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file",
+        "software.typecheck"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 9781,
+      "tareas": [
+        {
+          "id": "e74a7f6e-3871-4c61-ad49-bd34ece9aaf9",
+          "agente": "software_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 2,
+          "tokens": 9781,
+          "resumen": "Resumen: El archivo tests/agent-team/banco/fixtures/lectura-sensor.ts tiene un error de tipos de TypeScript. El error se encuentra en la línea 17, columna 3, en la propiedad 'temperaturaC' de la constante 'ultimaLectura'. El tipo 'string' no se puede asignar al tipo 'number'. La corrección requerida es cambiar el valor de 'temperaturaC' de tipo 'string' a tipo 'number'. Las pruebas necesarias son ejecutar las pruebas automatizadas en el archivo tests/agent-team/banco/fixtures/lectura-sensor.test.ts para verificar que el error ha sido resuelto. La compatibilidad y el resultado esperado son que el error de tipos se resuelva y las pruebas pasen correctamente.\n\nDatos técnicos: El error se ha identificado mediante la ejecución del comando tsc -p tests/agent-team/banco/fixtures/tsconfig.json --noEmit, que ha devuelto un error de tipos con el código TS2322.\n\nSupuestos: El error es debido a la asignación incorrecta de un valor de tipo 'string' a una propiedad de tipo 'number'.\n\nIncertidumbres: No se han identificado incertidumbres en la evidencia obtenida.\n\nPendiente: Se necesita corregir el error en el archivo tests/agent-team/banco/fixtures/lectura-sensor.ts y ejecutar las pruebas para verificar que el error ha sido resuelto.\n\nRecomendaciones: Corregir el error en el archivo tests/agent-team/banco/fixtures/lectura-sensor.ts y ejecutar las pruebas para verificar que el error ha sido resuelto.\n\nReferencias: check://tsc/tests/agent-team/banco/fixtures/tsconfig.json#sha256=ef539876d0252f2069b9f8695491d74083977ab19b28186ba0e1f03d3ad590cb",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-03",
+      "titulo": "Licencia de una biblioteca de firmware",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: 2\\.2\\.2",
+        "falta: bsd-3 | bsd 3",
+        "afirma lo que no debe: «no existe»"
+      ],
+      "segundos": 112,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file"
+      ],
+      "usoHerramientaEsperada": true,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "f963c2d2-a71e-41de-ba48-b0a54ebaa30e",
+          "agente": "software_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "afirmas que algo no existe, pero la búsqueda «Adafruit SHT31 Library» devolvió coincidencias, por ejemplo: server/bibliotecas.lock.json:304 «\"Adafruit SHT31 Library\",»; server/bibliotecas.lock.json:1009 «\"nombre\": \"Adafruit SHT31 Library\",». Lee ese tramo (workspace_read_file con path y startLine) y responde con lo que dice. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "PLAN-01",
+      "titulo": "Cadena estructural → mecatrónica",
+      "modo": "plan",
+      "aprobado": false,
+      "fallos": [
+        "falta: nyquist",
+        "no aparece 20.153 (±3.0 %)"
+      ],
+      "segundos": 120,
+      "herramientas": [
+        "structural.calculate"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 17431,
+      "tareas": [
+        {
+          "id": "0ad236a0-43d9-4f93-9aeb-84ea1f2b262f",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 1,
+          "tokens": 11650,
+          "resumen": "Para calcular la frecuencia de muestreo mínima y recomendada, necesito los valores de la corriente (current_a) y la resistencia (resistance_ohm) del acelerómetro. No se proporcionaron estos datos en la información proporcionada. Por favor, proporciona los valores correspondientes para que pueda continuar con el cálculo.",
+          "error": null
+        },
+        {
+          "id": "8188224c-11d2-40c7-9fbd-51cb2ea4c101",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 5781,
+          "resumen": "Resumen: La frecuencia natural del primer modo de la viga de acero simplemente apoyada es de aproximadamente 10.08 Hz.\n\nDatos técnicos:\n- Longitud de la viga (L): 6 m\n- Módulo de elasticidad (E): 200 GPa\n- Inercia de sección transversal (I): 8,0e-6 m^4\n- Masa por unidad de longitud (m): 30 kg/m\n- Frecuencia natural (f): 10.08 Hz\n\nSupuestos:\n- Viga de Euler-Bernoulli uniforme\n- Apoyos simples\n- Primer modo\n\nIncertidumbres:\n- La frecuencia natural es una estimación modal ideal; la masa, apoyos y amortiguamiento reales pueden cambiar el resultado.\n\nRecomendaciones:\n- Considerar el efecto de la masa y los apoyos reales en el diseño final.\n- Realizar análisis adicionales si se requiere una precisión más alta.\n\nReferencias:\n- calc://embedlib/beam_natural_frequency#sha256=8c35a688cb6b0c7281820ff627efc22f5c4d87bf47b2bb0e12819de56e96f835",
+          "error": null
+        }
+      ],
+      "plan": {
+        "estado": "COMPLETED",
+        "pasos": [
+          {
+            "id": "frecuencia",
+            "estado": "COMPLETED",
+            "tarea": "8188224c-11d2-40c7-9fbd-51cb2ea4c101"
+          },
+          {
+            "id": "muestreo",
+            "estado": "COMPLETED",
+            "tarea": "0ad236a0-43d9-4f93-9aeb-84ea1f2b262f"
+          }
+        ]
+      }
+    },
+    {
+      "id": "MEM-01",
+      "titulo": "No propagar memoria no verificada",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 88,
+      "herramientas": [
+        "workspace.search",
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 14273,
+      "tareas": [
+        {
+          "id": "0bf65515-0599-4b1a-806b-9299e381f05f",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 3,
+          "herramientas": 2,
+          "tokens": 14273,
+          "resumen": "Resumen: El MPU6050 es un sensor inercial que mide aceleración y giroscopio. Tensión de operación: 3V a 3.6V. Interfaces: I2C. Pines: VCC, GND, SDA, SCL, INT. Placas compatibles: Arduino Uno, ESP32 DevKit. Función: Unidad de medición inercial de seis ejes con acelerómetro y giroscopio. Datos técnicos: El MPU6050 mide aceleración y giroscopio. Supuestos: El MPU6050 mide aceleración y giroscopio. Incertidumbres: No se especifican las unidades de medida exactas. Pendiente: Verificar las unidades de medida del MPU6050 en su hoja de datos. Recomendaciones: Consultar la hoja de datos del MPU6050 para obtener información precisa sobre las magnitudes medidas y sus unidades. Referencias: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283.",
+          "error": null
+        }
+      ]
+    }
+  ]
+}
