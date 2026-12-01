@@ -1,0 +1,4 @@
+{
+  "compilerOptions": { "strict": true, "noEmit": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "skipLibCheck": true },
+  "files": ["lectura-sensor.ts"]
+}

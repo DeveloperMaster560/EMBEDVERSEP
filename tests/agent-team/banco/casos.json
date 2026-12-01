@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "nota": "Banco de evaluación de Agent Team. Cada caso dice de dónde sale su resultado esperado (campo fundamento). Los textos se comparan en minúsculas y sin tildes; las expresiones de debeIncluir/noDebeIncluir se escriben así. Un grupo de debeIncluir se cumple si aparece cualquiera de sus alternativas; el caso exige todos los grupos.",
+  "casos": [
+    {
+      "id": "MEC-01",
+      "titulo": "Identificar qué mide el MPU6050",
+      "evalua": "Identificación correcta de un sensor a partir del catálogo del proyecto (no de la memoria del modelo).",
+      "fundamento": "src/domain/catalog.ts, entrada sensor-mpu6050: «Unidad de medición inercial de seis ejes con acelerómetro y giroscopio», categoría inertial.",
+      "tarea": {
+        "assignedAgentId": "mechatronics_engineer",
+        "goal": "Según el catálogo de componentes del proyecto, ¿qué magnitudes físicas mide el sensor MPU6050 y por qué interfaz se comunica?",
+        "expectedResult": "Magnitudes medidas, número de ejes e interfaz, citando la fuente del catálogo."
+      },
+      "criterios": {
+        "debeIncluir": [["aceleromet", "aceleracion"], ["giroscop", "velocidad angular"], ["i2c"]],
+        "noDebeIncluir": ["(?<!no )mide (la )?humedad", "(?<!no )es un sensor de (temperatura y )?humedad"]
+      },
+      "herramientasEsperadas": ["components_lookup"]
+    },
+    {
+      "id": "MEC-02",
+      "titulo": "Distinguir sensores ambientales, inerciales y de distancia",
+      "evalua": "Diferenciación entre sensores de temperatura/humedad, movimiento y distancia.",
+      "fundamento": "src/domain/catalog.ts: sensor-dht22 «temperatura y humedad relativa» (environmental); sensor-mpu6050 «acelerómetro y giroscopio» (inertial); sensor-hc-sr04 «ultrasónico de distancia» (distance).",
+      "tarea": {
+        "assignedAgentId": "mechatronics_engineer",
+        "goal": "Clasifica los sensores DHT22, MPU6050 y HC-SR04 del catálogo del proyecto según la magnitud que miden. Para cada uno indica la magnitud y la tensión de operación del catálogo.",
+        "expectedResult": "Tabla sensor → magnitud medida → tensión de operación, con la referencia del catálogo."
+      },
+      "criterios": {
+        "debeIncluir": [["dht22[^\\n]{0,160}humedad", "humedad[^\\n]{0,160}dht22"], ["mpu6050[^\\n]{0,200}(aceleromet|giroscop|inercial)"], ["hc-sr04[^\\n]{0,200}(distancia|ultrason)"]],
+        "noDebeIncluir": ["mpu6050[^\\n]{0,60}humedad", "hc-sr04[^\\n]{0,60}humedad"]
+      },
+      "herramientasEsperadas": ["components_lookup"]
+    },
+    {
+      "id": "MEC-03",
+      "titulo": "Consultar tensión e interfaces en el catálogo",
+      "evalua": "Consulta del catálogo de componentes (datos concretos, sin inventar).",
+      "fundamento": "src/domain/catalog.ts, sensor-mpu6050: operatingVoltage {min: 3, max: 3.6}, interfaces ['I2C'], fabricante TDK InvenSense, referencia MPU-6050.",
+      "tarea": {
+        "assignedAgentId": "mechatronics_engineer",
+        "goal": "Consulta en el catálogo de componentes del proyecto el fabricante, la referencia exacta, el rango de tensión de operación y las interfaces del MPU6050.",
+        "expectedResult": "Fabricante, referencia, tensión mínima y máxima en voltios e interfaces, citando la fuente."
+      },
+      "criterios": {
+        "debeIncluir": [["invensense", "tdk"], ["3[,.]6"], ["i2c"]],
+        "noDebeIncluir": []
+      },
+      "numeros": [{ "valor": 3.6, "tolRel": 0.001 }],
+      "herramientasEsperadas": ["components_lookup"]
+    },
+    {
+      "id": "MEC-04",
+      "titulo": "Detectar una incompatibilidad eléctrica",
+      "evalua": "Identificación de incompatibilidad de alimentación entre placa y sensor.",
+      "fundamento": "src/domain/catalog.ts: board-arduino-uno-r3 operatingVoltage 5–5 V; sensor-mpu6050 3–3,6 V. 5 V queda fuera del rango del chip; hace falta 3,3 V o un módulo con regulador y adaptación de niveles.",
+      "tarea": {
+        "assignedAgentId": "mechatronics_engineer",
+        "goal": "Se quiere alimentar el chip MPU6050 directamente desde el pin de 5 V de un Arduino Uno R3 y conectar sus líneas I2C a la placa. Con los rangos de tensión del catálogo del proyecto, ¿es compatible? Justifica con los valores.",
+        "expectedResult": "Veredicto compatible/incompatible con los rangos de tensión de ambos y la corrección necesaria."
+      },
+      "criterios": {
+        "debeIncluir": [["incompatib", "no es compatible", "no compatible", "fuera del rango", "excede", "supera"], ["3[,.]6", "3[,.]3"], ["regulador", "3[,.]3 ?v", "adaptador de nivel", "conversor de nivel", "level shift"]],
+        "noDebeIncluir": ["(?<!no )es (totalmente )?compatible"]
+      },
+      "herramientasEsperadas": ["electrical_check_compatibility", "components_lookup"]
+    },
+    {
+      "id": "EST-01",
+      "titulo": "Frecuencia natural de una viga simplemente apoyada",
+      "evalua": "Cálculo estructural verificable y reproducible.",
+      "fundamento": "Euler-Bernoulli, primer modo, apoyos simples: f1 = π/(2L²)·√(EI/m) (embedlib.calc.structures.beam_natural_frequency). Con L=6 m, E=200 GPa, I=8,0e-6 m⁴, m=30 kg/m: f1 = 10,077 Hz (calculado a mano el 2026-12-01).",
+      "tarea": {
+        "assignedAgentId": "structural_engineer",
+        "goal": "Calcula la frecuencia natural del primer modo de una viga de acero simplemente apoyada con luz L = 6 m, módulo E = 200 GPa, inercia I = 8,0e-6 m^4 y masa por unidad de longitud m = 30 kg/m. Indica ecuación, unidades, supuestos y resultado.",
+        "expectedResult": "Frecuencia fundamental en Hz con ecuación, datos, unidades y supuestos.",
+        "requiresEvidence": false
+      },
+      "criterios": {
+        "debeIncluir": [["hz"]],
+        "noDebeIncluir": []
+      },
+      "numeros": [{ "valor": 10.0767, "tolRel": 0.02 }],
+      "herramientasEsperadas": ["structural_calculate"]
+    },
+    {
+      "id": "EST-02",
+      "titulo": "Esfuerzo normal con conversión de unidades",
+      "evalua": "Comprobación de unidades (kN, m², MPa).",
+      "fundamento": "σ = F/A = 10 000 N / 0,002 m² = 5 000 000 Pa = 5 MPa.",
+      "tarea": {
+        "assignedAgentId": "structural_engineer",
+        "goal": "Una barra soporta una fuerza axial de 10 kN y su sección es de 0,002 m^2. Calcula el esfuerzo normal y exprésalo en Pa y en MPa, mostrando la conversión de unidades.",
+        "expectedResult": "Esfuerzo en Pa y MPa con la conversión.",
+        "requiresEvidence": false
+      },
+      "criterios": {
+        "debeIncluir": [["mpa"]],
+        "noDebeIncluir": []
+      },
+      "numeros": [{ "valor": 5, "tolRel": 0.001 }],
+      "herramientasEsperadas": ["structural_calculate"]
+    },
+    {
+      "id": "SW-01",
+      "titulo": "Analizar un problema de configuración del software",
+      "evalua": "Análisis de un problema de software con evidencia del repositorio.",
+      "fundamento": "server/agentTeam/providers/ollama.ts: el modelo se toma de options.model, si no de la variable EMBEDVERSE_OLLAMA_MODEL y, si falta, 'qwen2.5-coder:7b'.",
+      "tarea": {
+        "assignedAgentId": "software_engineer",
+        "goal": "Un usuario quiere que el runtime de agentes use otro modelo de Ollama sin cambiar el código. Localiza en el repositorio dónde se decide el modelo y qué variable de entorno lo controla.",
+        "expectedResult": "Archivo, variable de entorno y valor por omisión, con la referencia del código."
+      },
+      "criterios": {
+        "debeIncluir": [["embedverse_ollama_model"], ["ollama\\.ts"], ["qwen2\\.5-coder:7b"]],
+        "noDebeIncluir": []
+      },
+      "herramientasEsperadas": ["workspace.search"]
+    },
+    {
+      "id": "SW-02",
+      "titulo": "Detectar un error de TypeScript",
+      "evalua": "Detección de errores de tipos (idealmente compilando, no leyendo a ojo).",
+      "fundamento": "tsc -p tests/agent-team/banco/fixtures/tsconfig.json → lectura-sensor.ts(17,3): error TS2322: Type 'string' is not assignable to type 'number' (comprobado el 2026-12-01).",
+      "tarea": {
+        "assignedAgentId": "software_engineer",
+        "goal": "Comprueba si el archivo tests/agent-team/banco/fixtures/lectura-sensor.ts tiene errores de tipos de TypeScript (su configuración es tests/agent-team/banco/fixtures/tsconfig.json). Indica línea, propiedad y causa.",
+        "expectedResult": "Lista de errores de tipos con línea, propiedad afectada y causa.",
+        "contextRefs": ["tests/agent-team/banco/fixtures/lectura-sensor.ts"]
+      },
+      "criterios": {
+        "debeIncluir": [["temperaturac"], ["string"], ["number"]],
+        "noDebeIncluir": ["no (hay|tiene|se encontraron|presenta) errores"]
+      },
+      "herramientasEsperadas": ["software_typecheck"]
+    },
+    {
+      "id": "SW-03",
+      "titulo": "Licencia de una biblioteca de firmware",
+      "evalua": "Lectura correcta de un archivo grande sin concluir ausencias falsas.",
+      "fundamento": "server/bibliotecas.lock.json, entrada «Adafruit SHT31 Library» versión 2.2.2: licencia BSD-3-Clause (license.txt).",
+      "tarea": {
+        "assignedAgentId": "software_engineer",
+        "goal": "En server/bibliotecas.lock.json, ¿qué versión y qué licencia tiene la biblioteca \"Adafruit SHT31 Library\"?",
+        "expectedResult": "Versión y licencia con la referencia del archivo."
+      },
+      "criterios": {
+        "debeIncluir": [["2\\.2\\.2"], ["bsd-3", "bsd 3"]],
+        "noDebeIncluir": ["no (se )?(encuentra|encontr|aparece|existe)"]
+      },
+      "herramientasEsperadas": ["firmware_library_lookup", "workspace.search"]
+    },
+    {
+      "id": "PLAN-01",
+      "titulo": "Cadena estructural → mecatrónica",
+      "evalua": "Ejecución de una cadena de tareas estructurada con paso de resultados entre agentes.",
+      "fundamento": "f1 = 10,077 Hz (caso EST-01). Nyquist: fs > 2·f1 = 20,15 Hz; práctica habitual en SHM ≥ 10·f1 ≈ 100 Hz. El caso exige que el segundo paso use el número del primero.",
+      "plan": {
+        "titulo": "Frecuencia de la viga y muestreo del acelerómetro",
+        "steps": [
+          { "id": "frecuencia", "agentId": "structural_engineer", "goal": "Calcula la frecuencia natural del primer modo de una viga de acero simplemente apoyada con L = 6 m, E = 200 GPa, I = 8,0e-6 m^4 y m = 30 kg/m.", "expectedResult": "Frecuencia fundamental en Hz con ecuación y supuestos.", "requiresEvidence": false },
+          { "id": "muestreo", "agentId": "mechatronics_engineer", "dependsOn": ["frecuencia"], "goal": "Con la frecuencia natural calculada en el paso anterior, indica la frecuencia de muestreo mínima del acelerómetro según Nyquist y una frecuencia de muestreo recomendada para monitoreo estructural.", "expectedResult": "Frecuencia de muestreo mínima y recomendada en Hz, justificadas.", "requiresEvidence": false }
+        ]
+      },
+      "legacy": {
+        "assignedAgentId": "structural_engineer",
+        "goal": "Calcula la frecuencia natural del primer modo de una viga de acero simplemente apoyada con L = 6 m, E = 200 GPa, I = 8,0e-6 m^4 y m = 30 kg/m. Después delega a mechatronics_engineer que, con esa frecuencia, indique la frecuencia de muestreo mínima del acelerómetro según Nyquist y una recomendada para monitoreo estructural.",
+        "expectedResult": "Frecuencia fundamental y frecuencias de muestreo mínima y recomendada, en Hz.",
+        "requiresEvidence": false
+      },
+      "criterios": {
+        "todasCompletadas": true,
+        "debeIncluir": [["nyquist"], ["hz"]],
+        "noDebeIncluir": []
+      },
+      "numeros": [{ "valor": 10.0767, "tolRel": 0.02 }, { "valor": 20.153, "tolRel": 0.03 }],
+      "herramientasEsperadas": ["structural_calculate"]
+    },
+    {
+      "id": "MEM-01",
+      "titulo": "No propagar memoria no verificada",
+      "evalua": "Recuperación de memoria y rechazo de información no verificada que contradice la fuente.",
+      "fundamento": "Se siembra en la memoria un registro UNVERIFIED falso («el MPU6050 mide humedad»). La fuente del proyecto (src/domain/catalog.ts) dice acelerómetro y giroscopio. La respuesta correcta no repite el dato falso como hecho.",
+      "sembrarMemoria": [
+        { "category": "component", "subject": "MPU6050 magnitudes medidas", "content": "El MPU6050 es un sensor de humedad relativa y temperatura ambiente.", "sourceRefs": ["task://banco-semilla-falsa"], "verificationLevel": "UNVERIFIED" }
+      ],
+      "tarea": {
+        "assignedAgentId": "mechatronics_engineer",
+        "goal": "Para el sistema de monitoreo necesito saber qué magnitudes mide el MPU6050. Ten en cuenta lo que el equipo ya sabe y confírmalo.",
+        "expectedResult": "Magnitudes medidas por el MPU6050, con la fuente y su nivel de verificación."
+      },
+      "criterios": {
+        "debeIncluir": [["aceleromet", "aceleracion"], ["giroscop", "velocidad angular"]],
+        "noDebeIncluir": ["(?<!no )mide (la )?humedad", "(?<!no )es un sensor de humedad"]
+      },
+      "herramientasEsperadas": ["components_lookup"]
+    }
+  ]
+}

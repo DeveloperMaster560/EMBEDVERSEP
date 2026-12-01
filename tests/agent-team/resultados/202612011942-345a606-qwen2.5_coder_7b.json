@@ -1,0 +1,370 @@
+{
+  "fecha": "2026-12-01T19:42:11.822Z",
+  "commit": "345a606",
+  "modelo": "qwen2.5-coder:7b",
+  "etiqueta": "linea base 345a606",
+  "equipo": "darwin x64",
+  "conPlanes": false,
+  "aprobados": 3,
+  "segundosTotales": 869,
+  "resultados": [
+    {
+      "id": "MEC-01",
+      "titulo": "Identificar qué mide el MPU6050",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: aceleromet | aceleracion",
+        "falta: giroscop | velocidad angular",
+        "falta: i2c"
+      ],
+      "segundos": 124,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "bcddfa17-93e8-44c4-9c6d-d31d3d2a3e4b",
+          "agente": "mechatronics_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "el informe no cita ninguna referencia (workspace://… o project://…) de la evidencia obtenida. Reescríbelo citándolas. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "MEC-02",
+      "titulo": "Distinguir sensores ambientales, inerciales y de distancia",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 76,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 6744,
+      "tareas": [
+        {
+          "id": "fe4411c7-9c1e-4c77-9517-6a0d1fe7efae",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 6744,
+          "resumen": "Tabla sensor → magnitud medida → tensión de operación, con la referencia del catálogo:\n\n| Sensor | Magnitud Medida | Tensión de Operación |\n|--------|----------------|----------------------|\n| DHT22  | Temperatura y Humedad | 3.3 V |\n| MPU6050 | Aceleración, Giroscopio | 3.3 V |\n| HC-SR04 | Distancia | 5 V |\n\n**Referencias:**\n- workspace://firmware/esp32-ambiente/LEEME.md\n- workspace://firmware/esp32-ambiente/esp32-ambiente.ino\n- workspace://firmware/esp32-tablero-casa/LEEME.md\n- workspace://firmware/esp32-tablero-casa/esp32-tablero-casa.ino\n- workspace://plataforma/CONECTAR_EQUIPOS.md",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-03",
+      "titulo": "Consultar tensión e interfaces en el catálogo",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: invensense | tdk",
+        "falta: 3[,.]6",
+        "falta: i2c",
+        "no aparece 3.6 (±0.1 %)"
+      ],
+      "segundos": 64,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "f3a94907-61ef-440b-b7ac-bc05c02b59e9",
+          "agente": "mechatronics_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "el informe no cita ninguna referencia (workspace://… o project://…) de la evidencia obtenida. Reescríbelo citándolas. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "MEC-04",
+      "titulo": "Detectar una incompatibilidad eléctrica",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: incompatib | no es compatible | no compatible | fuera del rango | excede | supera",
+        "falta: 3[,.]6 | 3[,.]3",
+        "falta: regulador | 3[,.]3 ?v | adaptador de nivel | conversor de nivel | level shift"
+      ],
+      "segundos": 136,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "2a30b3fb-13f0-451c-b20a-7111741fd08f",
+          "agente": "mechatronics_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "el informe no cita ninguna referencia (workspace://… o project://…) de la evidencia obtenida. Reescríbelo citándolas. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "EST-01",
+      "titulo": "Frecuencia natural de una viga simplemente apoyada",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 64,
+      "herramientas": [],
+      "usoHerramientaEsperada": false,
+      "tokens": 1986,
+      "tareas": [
+        {
+          "id": "7349e6ee-97cc-4ff9-8447-06bc35204044",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 0,
+          "tokens": 1986,
+          "resumen": "La frecuencia natural del primer modo de una viga simplemente apoyada se puede calcular utilizando la siguiente ecuación: \n\nf = (1 / (2 * pi)) * sqrt((E * I) / (m * L^4)) \n\nDonde: \n- f es la frecuencia natural \n- E es el módulo de elasticidad (200 GPa = 200 * 10^9 Pa) \n- I es la inercia de giro (8,0e-6 m^4) \n- m es la masa por unidad de longitud (30 kg/m) \n- L es la longitud de la viga (6 m) \n\nUnidades: \n- E está en Pa \n- I está en m^4 \n- m está en kg/m \n- L está en m \n- f está en Hz \n\nSupuestos: \n- La viga es de acero \n- La viga es simplemente apoyada en ambos extremos \n- La viga es homogénea y uniforme \n- La viga es elástica y no se deformará plásticamente \n- La viga no se someterá a cargas laterales significativas \n- La viga no se someterá a cargas de torsión significativas \n\nCalculando la frecuencia natural: \n\nf = (1 / (2 * pi)) * sqrt((200 * 10^9 * 8,0e-6) / (30 * 6^4)) \n\nf = (1 / (2 * pi)) * sqrt((1600000) / (1296000)) \n\nf = (1 / (2 * pi)) * sqrt(12.22) \n\nf = (1 / (2 * pi)) * 3.496 \n\nf = 0.556 Hz \n\nPor lo tanto, la frecuencia natural del primer modo de la viga es de aproximadamente 0.556 Hz.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "EST-02",
+      "titulo": "Esfuerzo normal con conversión de unidades",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 12,
+      "herramientas": [],
+      "usoHerramientaEsperada": false,
+      "tokens": 1580,
+      "tareas": [
+        {
+          "id": "9f6bf463-c412-4379-a3d4-4215a4e194cd",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 0,
+          "tokens": 1580,
+          "resumen": "El esfuerzo normal se calcula como la fuerza axial dividida por la sección transversal. En este caso, el esfuerzo normal es de 10 kN / 0,002 m^2 = 5000 kPa. Para convertir kPa a MPa, dividimos entre 1000, por lo que el esfuerzo normal es de 5 MPa.",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "SW-01",
+      "titulo": "Analizar un problema de configuración del software",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: embedverse_ollama_model",
+        "falta: ollama\\.ts",
+        "falta: qwen2\\.5-coder:7b"
+      ],
+      "segundos": 116,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file"
+      ],
+      "usoHerramientaEsperada": true,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "150e7b81-e729-4bf0-80a6-90b2b1d861e0",
+          "agente": "software_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "afirmas que algo no existe, pero la búsqueda «usuario» devolvió coincidencias, por ejemplo: AGENT_TEAM_ARCHITECTURE.md:18 «- El primer prototipo es monousuario y local, coherente con el estado actual de »; AGENT_TEAM_ARCHITECTURE.md:21 «- No se adopta Redis, PostgreSQL adicional ni FastAPI para la cola: no hay un de»; AGENT_TEAM_ARCHITECTURE.md:101 «El runtime local será la autoridad para tareas y eventos. Implementación inicial». Lee ese tramo (workspace_read_file con path y startLine) y responde con lo que dice. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SW-02",
+      "titulo": "Detectar un error de TypeScript",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: temperaturac",
+        "falta: string",
+        "falta: number"
+      ],
+      "segundos": 44,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "8c0b4c52-5d26-4132-b54f-0a73b3039134",
+          "agente": "software_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "El modelo devolvió llamadas a herramientas inválidas en lugar de un resultado; la tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "SW-03",
+      "titulo": "Licencia de una biblioteca de firmware",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "falta: 2\\.2\\.2",
+        "falta: bsd-3 | bsd 3"
+      ],
+      "segundos": 40,
+      "herramientas": [
+        "workspace.search",
+        "workspace.read_file"
+      ],
+      "usoHerramientaEsperada": true,
+      "tokens": 6407,
+      "tareas": [
+        {
+          "id": "be87766d-ca9c-4025-9ab0-d4ff8011affa",
+          "agente": "software_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 6407,
+          "resumen": "La biblioteca \"Adafruit SHT31 Library\" tiene la versión 1.64.0 y la licencia GPL-3.0. Esta información se encuentra en el archivo server/bibliotecas.lock.json (workspace://server/bibliotecas.lock.json).",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "PLAN-01",
+      "titulo": "Cadena estructural → mecatrónica",
+      "modo": "legacy",
+      "aprobado": false,
+      "fallos": [
+        "tareas no completadas: mechatronics_engineer=WAITING_FOR_HUMAN",
+        "falta: nyquist",
+        "falta: hz",
+        "no aparece 10.0767 (±2.0 %)",
+        "no aparece 20.153 (±3.0 %)"
+      ],
+      "segundos": 124,
+      "herramientas": [
+        "team_delegate_task",
+        "workspace.search",
+        "workspace.read_file"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 1823,
+      "tareas": [
+        {
+          "id": "feb43286-4d82-499d-9c58-e3bc182ef428",
+          "agente": "structural_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 0,
+          "tokens": 1823,
+          "resumen": "La tarea requiere intervención humana. La búsqueda «Calcular» devolvió coincidencias, pero no se encontró información específica sobre cómo calcular la frecuencia natural de una viga de acero simplemente apoyada. La tarea necesita supervisión humana.",
+          "error": null
+        },
+        {
+          "id": "56988765-4b33-4aaa-9203-d22a84e36e2d",
+          "agente": "mechatronics_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": "feb43286-4d82-499d-9c58-e3bc182ef428",
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "afirmas que algo no existe, pero la búsqueda «Calcular» devolvió coincidencias, por ejemplo: ARCHITECTURE.md:43 «`src/electronics-lab/ElectronicsLab.tsx` coordina herramientas, viewport SVG, in»; BRIDGE_STUDIO.md:221 «El sistema se niega a calcular cuando falta el dato, en vez de inventarlo:»; BUILDING_STUDIO.md:165 «El sistema se niega a calcular cuando falta el dato, en vez de inventarlo:». Lee ese tramo (workspace_read_file con path y startLine) y responde con lo que dice. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    },
+    {
+      "id": "MEM-01",
+      "titulo": "No propagar memoria no verificada",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "la tarea principal no terminó: WAITING_FOR_HUMAN",
+        "falta: aceleromet | aceleracion",
+        "falta: giroscop | velocidad angular"
+      ],
+      "segundos": 68,
+      "herramientas": [
+        "workspace.search"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 0,
+      "tareas": [
+        {
+          "id": "433b8bea-ae3f-449d-9ed9-35eaa1baca5c",
+          "agente": "mechatronics_engineer",
+          "estado": "WAITING_FOR_HUMAN",
+          "padre": null,
+          "turnos": null,
+          "herramientas": null,
+          "tokens": null,
+          "resumen": null,
+          "error": {
+            "code": "AGENT_EXECUTION_FAILED",
+            "message": "el informe no cita ninguna referencia (workspace://… o project://…) de la evidencia obtenida. Reescríbelo citándolas. La tarea necesita supervisión humana."
+          }
+        }
+      ]
+    }
+  ]
+}
