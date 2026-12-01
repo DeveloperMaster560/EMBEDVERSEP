@@ -579,6 +579,17 @@ describe('evidencia previa del especialista', () => {
     expect(runtime.getTask(t.id)?.state).toBe('COMPLETED');
   });
 
+  it('si nombra una placa y un componente, la evidencia previa es la comprobación de compatibilidad', async () => {
+    const provider = guion(() => ({ content: 'Resumen: no es compatible a 5 V (check://electrical).' }));
+    const { runtime, orchestrator } = await montar(provider);
+    const t = await runtime.createTask(tarea('mechatronics_engineer', '¿Puedo alimentar el MPU6050 desde el pin de 5 V de un Arduino Uno R3?', { requiresEvidence: true }));
+    orchestrator.enqueue(t.id);
+    await orchestrator.waitForIdle();
+    const previa = runtime.listEvents({ taskId: t.id }).find((e) => e.type === 'tool.requested' && e.payload.source === 'evidence_preflight');
+    expect(previa?.payload).toMatchObject({ toolId: 'electrical.check_compatibility', arguments: { board: 'board-arduino-uno-r3' } });
+    expect(provider.llamadas[0].at(-1)?.content).toMatch(/INCOMPATIBLE/);
+  });
+
   it('el estructural, que no tiene catálogo, sigue con la búsqueda en el repositorio', async () => {
     const { runtime, orchestrator } = await montar(guion(() => ({ content: 'Hecho (workspace://x).' })));
     const t = await runtime.createTask(tarea('structural_engineer', 'Busca MPU6050 en la documentación.', { requiresEvidence: true }));

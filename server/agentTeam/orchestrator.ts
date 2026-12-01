@@ -16,7 +16,7 @@ import {
 } from './providers/ollama.js';
 import { WorkspaceToolRegistry } from './tools.js';
 import type { ToolEvidence } from './tools.js';
-import { catalogNames, type CommandRunner, type EvidenceKind } from './domainTools.js';
+import { catalogEntries, type CommandRunner, type EvidenceKind } from './domainTools.js';
 import { LocalFirmwareCompiler, type FirmwareCompiler } from './firmwareCompiler.js';
 import { assertNoCredentialMaterial } from '../../src/agent-team/security.js';
 import { effectiveLevel } from './knowledgeStore.js';
@@ -276,7 +276,7 @@ export class AgentOrchestrator {
   private readonly retryBaseMs: number;
   private readonly resumeOnStart: 'auto' | 'manual';
   private providerStatus: ProviderStatus;
-  private catalogNames?: string[];
+  private catalogEntries?: { id: string; names: string[]; board: boolean }[];
   private stopping = false;
 
   constructor(options: AgentOrchestratorOptions) {
@@ -1010,9 +1010,24 @@ export class AgentOrchestrator {
     }
   }
 
+  private async entradasCatalogo(): Promise<{ id: string; names: string[]; board: boolean }[]> {
+    this.catalogEntries ??= await catalogEntries(this.workspaceRoot).catch(() => []);
+    return this.catalogEntries;
+  }
+
   private async nombresCatalogo(): Promise<string[]> {
-    this.catalogNames ??= await catalogNames(this.workspaceRoot).catch(() => []);
-    return this.catalogNames;
+    return (await this.entradasCatalogo()).flatMap((e) => e.names);
+  }
+
+  /** Componentes del catálogo que un texto nombra (palabra completa), sin repetir. */
+  private async componentesNombrados(texto: string): Promise<{ id: string; name: string; board: boolean }[]> {
+    const escapar = (n: string) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const out: { id: string; name: string; board: boolean }[] = [];
+    for (const e of await this.entradasCatalogo()) {
+      const name = e.names.find((n) => new RegExp(`(?<![\\w-])${escapar(n)}(?![\\w-])`, 'i').test(texto));
+      if (name) out.push({ id: e.id, name, board: e.board });
+    }
+    return out;
   }
 
   /** Recordatorio de verificación que solo se hace una vez por tarea. */
@@ -1388,11 +1403,18 @@ export class AgentOrchestrator {
     // Si el agente tiene el catálogo y el objetivo nombra un componente que está en él, la
     // fuente correcta es su ficha, no una búsqueda en todo el repositorio (banco 01/12/2026:
     // con la búsqueda previa, el modelo nunca llegó a consultar el catálogo).
-    const delCatalogo = this.tools.functionNamesForAgent(task.assignedAgentId).includes('components_lookup')
-      ? (await this.nombresCatalogo()).find((n) => new RegExp(`(?<![\\w-])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`, 'i').test(task.goal))
-      : undefined;
+    const nombrados = this.tools.functionNamesForAgent(task.assignedAgentId).includes('components_lookup')
+      ? (await this.componentesNombrados(task.goal)).slice(0, 6)
+      : [];
+    const placa = nombrados.find((c) => c.board);
+    const otros = nombrados.filter((c) => c !== placa);
+    // Placa y componentes: la comprobación determinista de compatibilidad (trae también sus fichas).
+    const catalogo = placa && otros.length
+      ? [{ toolId: 'electrical.check_compatibility', args: { board: placa.id, components: otros.map((c) => c.id) } }]
+      : nombrados.slice(0, 2).map((c) => ({ toolId: 'components.lookup', args: { query: c.id } }));
+    const delCatalogo = catalogo.length > 0;
     const actions = [
-      ...(delCatalogo ? [{ toolId: 'components.lookup', args: { query: delCatalogo } }] : []),
+      ...catalogo,
       ...(query && rutas[0] ? [{ toolId: 'workspace.search', args: { query, path: rutas[0] } }] : []),
       ...rutas.map((filePath) => ({ toolId: 'workspace.read_file', args: { path: filePath } })),
       ...(query && !rutas[0] && !delCatalogo ? [{ toolId: 'workspace.search', args: { query } }] : []),

@@ -1,0 +1,121 @@
+{
+  "fecha": "2026-12-01T20:17:16.306Z",
+  "commit": "f2d59ae",
+  "modelo": "qwen2.5-coder:7b",
+  "etiqueta": "catalogo previo",
+  "equipo": "darwin x64",
+  "conPlanes": true,
+  "aprobados": 3,
+  "segundosTotales": 120,
+  "resultados": [
+    {
+      "id": "MEC-01",
+      "titulo": "Identificar qué mide el MPU6050",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 24,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 3506,
+      "tareas": [
+        {
+          "id": "a20f28f3-e6d9-4581-8b28-ac861cc3d55e",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3506,
+          "resumen": "Resumen: El sensor MPU6050 mide aceleración y giroscopio en tres ejes (X, Y, Z). Interfaz de comunicación: I2C. Datos técnicos: Fabricante TDK InvenSense, referencia MPU-6050, tensión de operación 3V a 3.6V. Referencias: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-03",
+      "titulo": "Consultar tensión e interfaces en el catálogo",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 36,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 7122,
+      "tareas": [
+        {
+          "id": "819068e3-7c48-4991-b62a-192994d77e42",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 2,
+          "herramientas": 1,
+          "tokens": 7122,
+          "resumen": "Resumen: El MPU6050 es un sensor de medición inercial de seis ejes con acelerómetro y giroscopio. Fabricante: TDK InvenSense, Referencia: MPU-6050, Tensión de operación: 3V a 3.6V, Interfaces: I2C. Datos técnicos: Fuente del catálogo del proyecto.\n\nReferencias:\ncatalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEC-04",
+      "titulo": "Detectar una incompatibilidad eléctrica",
+      "modo": "tarea",
+      "aprobado": false,
+      "fallos": [
+        "falta: incompatib | no es compatible | no compatible | fuera del rango | excede | supera",
+        "falta: 3[,.]6 | 3[,.]3",
+        "falta: regulador | 3[,.]3 ?v | adaptador de nivel | conversor de nivel | level shift",
+        "afirma lo que no debe: «es compatible»"
+      ],
+      "segundos": 28,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 3551,
+      "tareas": [
+        {
+          "id": "396e5bba-aeaa-4e3c-8d22-b03c4d2dc438",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3551,
+          "resumen": "Resumen: El chip MPU6050 es compatible con el Arduino Uno R3 en términos de alimentación y interfaces I2C. No se requiere ninguna corrección adicional. Datos técnicos: El Arduino Uno R3 tiene un rango de alimentación de 5V y el MPU6050 también opera a 5V. La interfaz I2C es compatible. Supuestos: No se requiere ninguna corrección adicional. Incertidumbres: Ninguna. Pendiente: Ninguna. Recomendaciones: N/A. Referencias: catalog://board-arduino-uno-r3#sha256=cff6dbf785d2dc4260bca61f69cde7b7733938c2abe532da07546cb5f123ae4f",
+          "error": null
+        }
+      ]
+    },
+    {
+      "id": "MEM-01",
+      "titulo": "No propagar memoria no verificada",
+      "modo": "tarea",
+      "aprobado": true,
+      "fallos": [],
+      "segundos": 32,
+      "herramientas": [
+        "components.lookup"
+      ],
+      "usoHerramientaEsperada": false,
+      "tokens": 3624,
+      "tareas": [
+        {
+          "id": "87e183b6-8ed2-402e-a7c7-d434e5915715",
+          "agente": "mechatronics_engineer",
+          "estado": "COMPLETED",
+          "padre": null,
+          "turnos": 1,
+          "herramientas": 1,
+          "tokens": 3624,
+          "resumen": "Resumen: El MPU6050 mide aceleración y giroscopio. Datos técnicos: Fabricante: TDK InvenSense, Referencia: MPU-6050, Función: Unidad de medición inercial de seis ejes con acelerómetro y giroscopio, Tensión de operación: 3V a 3.6V, Interfaces: I2C, Pines: VCC, GND, SDA, SCL, INT. Supuestos: El MPU6050 mide aceleración y giroscopio. Incertidumbres: No se especifican los rangos de medición. Pendiente: No se especifican las limitaciones del componente. Recomendaciones: Consultar la hoja de datos del MPU6050 para obtener los rangos de medición y limitaciones específicas. Referencias: catalog://sensor-mpu6050#sha256=f77c035e43c1f80a6b4b0e37687979b4e54bec806cd363fbe1b2475308f53283",
+          "error": null
+        }
+      ]
+    }
+  ]
+}

@@ -229,10 +229,13 @@ async function cargarCatalogo(root: string): Promise<{ componentes: Componente[]
   return { componentes: modulo.componentCatalog, ref: `workspace://src/domain/catalog.ts#sha256=${sha(readFileSync(archivo, 'utf8'))}` };
 }
 
-/** Nombres y referencias del catálogo (para detectar en un informe un componente citado sin consultar). */
-export async function catalogNames(root: string): Promise<string[]> {
+/** Nombres y referencias del catálogo por componente (para reconocerlos en un texto). */
+export async function catalogEntries(root: string): Promise<{ id: string; names: string[]; board: boolean }[]> {
   const { componentes } = await cargarCatalogo(root);
-  return componentes.flatMap((c) => [c.name, c.reference]).filter((x) => typeof x === 'string' && x.length >= 4);
+  return componentes.map((c) => ({
+    id: c.id, board: c.category === 'microcontrollers',
+    names: [c.name, c.reference].filter((x) => typeof x === 'string' && x.length >= 4),
+  }));
 }
 
 const refComponente = (c: Componente) => `catalog://${c.id}#sha256=${sha(JSON.stringify(c))}`;
