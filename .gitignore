@@ -42,3 +42,6 @@ Planos/*.glb
 # Temporales de Python
 __pycache__/
 *.pyc
+
+# Gemelo virtual: datos sintéticos voluminosos (se regeneran con la configuración).
+plataforma/servicios/gemelo_virtual/datos/

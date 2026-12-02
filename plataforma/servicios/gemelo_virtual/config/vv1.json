@@ -1,0 +1,67 @@
+{
+  "id": "VV-1",
+  "naturaleza": "VIRTUAL. Viga cajón biapoyada con propiedades SUPUESTAS. No representa el Viaducto de La Novena (atirantado, continuo, con tirantes y pilonos): la luz de 129,2 m se adopta solo como escala, igual a la luz publicada de su vano lateral.",
+  "vano": {
+    "luz_m": 129.2,
+    "modulo_elasticidad_pa": 34000000000.0,
+    "inercia_m4": 30.0,
+    "masa_lineal_kg_m": 55000.0,
+    "elementos": 120,
+    "temperatura_referencia_c": 20.0,
+    "supuestos": [
+      "Euler-Bernoulli, flexión vertical en el plano; sin cortante, torsión ni efectos de segundo orden.",
+      "Sección constante; E, I y masa lineal son valores supuestos del orden de un tablero cajón de hormigón, no de la obra.",
+      "Apoyos: desplazamiento vertical impedido; giro libre salvo que el escenario añada un resorte de giro.",
+      "Masa consistente por elemento; la masa de pavimento y barandas va incluida en masa_lineal."
+    ]
+  },
+  "amortiguamiento": {
+    "razon_modal": 0.015,
+    "supuesto": "1,5 % en todos los modos (supuesto de modelación, no identificado)."
+  },
+  "temperatura": {
+    "coef_modulo_por_c": -0.003,
+    "supuesto": "E(T) = E_ref·(1 + β·(T − T_ref)) con β = −0,3 %/°C, de modo que f ∝ √E varía ≈ −0,15 %/°C. Valor adoptado para el experimento, no medido; la sensibilidad térmica real de un puente se determina con su propio registro de referencia.",
+    "ruido_pt100_c": 0.1
+  },
+  "estaciones": [
+    {
+      "id": "SD-V1-Q1",
+      "posicion_rel": 0.25
+    },
+    {
+      "id": "SD-V1-M",
+      "posicion_rel": 0.5
+    },
+    {
+      "id": "SD-V1-Q3",
+      "posicion_rel": 0.75
+    }
+  ],
+  "adquisicion": {
+    "muestreo_hz": 200,
+    "duracion_s": 1800,
+    "inicio_epoch_s": 1795176000,
+    "aceleracion_rms_objetivo_g": 0.0005,
+    "ruido_densidad_g_rthz": 2.5e-05,
+    "ruido_supuesto": "Densidad de ruido del ADXL355 ADOPTADA de 25 µg/√Hz, pendiente de cotejar con la hoja de datos (el mapa de registros del firmware tampoco está cotejado). El firmware cuantiza a 20 bits (rango ±2 g).",
+    "excitacion": "Ruido blanco gaussiano estacionario en cada nudo (idealización de tráfico y viento ambiente).",
+    "modos_simulados": 12
+  },
+  "oma": {
+    "decimacion": 5,
+    "fdd_nperseg": 8192,
+    "fdd_banda_hz": [
+      0.15,
+      8.0
+    ],
+    "ssi_decimacion": 10,
+    "ssi_filas_bloque": 80,
+    "ssi_ordenes": [
+      6,
+      40,
+      2
+    ]
+  },
+  "semilla": 20261202
+}
