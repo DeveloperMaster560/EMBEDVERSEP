@@ -651,6 +651,11 @@ export class AgentOrchestrator {
       }
     }
 
+    const limiteMs = task.deadlineExplicit ? new Date(task.deadlineAt).getTime() - Date.now() : Number.POSITIVE_INFINITY;
+    if (limiteMs <= 0) {
+      await this.vencer(task);
+      return;
+    }
     const controller = new AbortController();
     this.controllers.set(task.id, controller);
     // El presupuesto de duración es tiempo de TRABAJO: lo que la tarea pasa esperando
@@ -658,7 +663,9 @@ export class AgentOrchestrator {
     const usadoMs = this.activeMs.get(task.id) ?? 0;
     const remainingMs = Math.max(1, task.budget.maxDurationMs - usadoMs);
     const inicioMs = Date.now();
-    const timeout = setTimeout(() => controller.abort(new Error('Se agotó el tiempo máximo de trabajo de la tarea.')), remainingMs);
+    const timeout = limiteMs < remainingMs
+      ? setTimeout(() => controller.abort(Object.assign(new Error('Se superó la fecha límite de la tarea.'), { code: 'DEADLINE_EXCEEDED' })), limiteMs)
+      : setTimeout(() => controller.abort(new Error('Se agotó el tiempo máximo de trabajo de la tarea.')), remainingMs);
     const messages: ChatMessage[] = [
       { role: 'system', content: systemPrompt(task.assignedAgentId) },
       {
@@ -724,6 +731,8 @@ export class AgentOrchestrator {
           maxOutputTokens: Math.max(32, Math.min(MAX_OUTPUT_TOKENS_PER_TURN, task.budget.maxTokens ?? MAX_OUTPUT_TOKENS_PER_TURN, (task.budget.maxTokens ?? MAX_OUTPUT_TOKENS_PER_TURN) - tokens)),
           ...(soloUna ? { requireTool: true } : {}),
         }, task);
+        // Una respuesta que llega después de cancelar o de vencer el plazo no se acepta.
+        if (controller.signal.aborted) throw controller.signal.reason ?? new Error('La tarea fue interrumpida.');
         tokens += response.promptTokens + response.completionTokens;
         if (tokens > (task.budget.maxTokens ?? Number.MAX_SAFE_INTEGER)) {
           throw new Error('Se agotó el presupuesto de tokens de la tarea.');
@@ -989,6 +998,10 @@ export class AgentOrchestrator {
       throw new Error(`Se agotó el límite de ${task.budget.maxTurns} turnos.`);
     } catch (error) {
       const current = this.runtime.getTask(taskId);
+      if (current?.state === 'IN_PROGRESS' && (controller.signal.reason as { code?: string } | undefined)?.code === 'DEADLINE_EXCEEDED') {
+        await this.vencer(current);
+        return;
+      }
       if (current?.state === 'IN_PROGRESS') {
         const message = error instanceof Error ? error.message : 'La ejecución del agente falló.';
         const code = (error as { code?: string })?.code === 'PROVIDER_UNAVAILABLE' ? 'PROVIDER_UNAVAILABLE'
@@ -1013,6 +1026,17 @@ export class AgentOrchestrator {
   private async entradasCatalogo(): Promise<{ id: string; names: string[]; board: boolean }[]> {
     this.catalogEntries ??= await catalogEntries(this.workspaceRoot).catch(() => []);
     return this.catalogEntries;
+  }
+
+  /** Fecha límite explícita superada: la tarea falla (no espera a una persona) y se avisa al padre. */
+  private async vencer(task: AgentTask): Promise<void> {
+    const actual = this.runtime.getTask(task.id);
+    if (!actual || TERMINAL.includes(actual.state)) return;
+    await this.runtime.transitionTask(task.id, 'FAILED', {
+      actor: 'system', expectedState: actual.state, reason: 'Se superó la fecha límite fijada para la tarea.',
+      error: { code: 'DEADLINE_EXCEEDED', message: `Fecha límite ${actual.deadlineAt} superada.` },
+    });
+    await this.notifyParent(actual, 'WAITING_FOR_HUMAN', 'La subtarea superó su fecha límite.');
   }
 
   private async nombresCatalogo(): Promise<string[]> {

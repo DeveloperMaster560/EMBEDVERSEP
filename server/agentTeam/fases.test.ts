@@ -656,3 +656,34 @@ describe('evidencia previa: bibliotecas y término de búsqueda', () => {
     expect(previa?.payload.arguments).toEqual({ query: 'Ollama' });
   });
 });
+
+describe('fecha límite explícita', () => {
+  const pronto = (ms: number) => new Date(Date.now() + ms).toISOString();
+
+  it('una tarea cuya fecha límite pasó en la cola falla sin llamar al modelo', async () => {
+    const provider = guion(() => ({ content: 'Hecho.' }));
+    const { runtime, orchestrator } = await montar(provider);
+    const t = await runtime.createTask(tarea('structural_engineer', 'x', { deadlineAt: pronto(40) }));
+    expect(t.deadlineExplicit).toBe(true);
+    await new Promise((r) => setTimeout(r, 80));
+    orchestrator.enqueue(t.id);
+    await orchestrator.waitForIdle();
+    expect(runtime.getTask(t.id)).toMatchObject({ state: 'FAILED', error: { code: 'DEADLINE_EXCEEDED' } });
+    expect(provider.llamadas).toHaveLength(0);
+  });
+
+  it('si vence durante la ejecución, se interrumpe y falla', async () => {
+    const provider = guion(async () => { await new Promise((r) => setTimeout(r, 2_000)); return { content: 'tarde' }; });
+    const { runtime, orchestrator } = await montar(provider);
+    const t = await runtime.createTask(tarea('structural_engineer', 'x', { deadlineAt: pronto(300) }));
+    orchestrator.enqueue(t.id);
+    await orchestrator.waitForIdle();
+    expect(runtime.getTask(t.id)).toMatchObject({ state: 'FAILED', error: { code: 'DEADLINE_EXCEEDED' } });
+  });
+
+  it('la fecha calculada por omisión es orientativa: no hace fallar a una tarea que esperó en cola', async () => {
+    const { runtime } = await montar(guion(() => ({ content: 'Hecho.' })));
+    const t = await runtime.createTask(tarea('structural_engineer', 'x'));
+    expect(t.deadlineExplicit).toBeUndefined();
+  });
+});

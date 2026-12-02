@@ -47,6 +47,8 @@ export interface AgentTask {
   createdAt: string;
   updatedAt: string;
   deadlineAt: string;
+  /** La fecha límite la fijó quien creó la tarea (se aplica); si no, es orientativa. */
+  deadlineExplicit?: boolean;
   budget: AgentBudget;
   attempt: number;
   parentTaskId?: string;

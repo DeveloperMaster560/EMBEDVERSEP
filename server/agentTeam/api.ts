@@ -396,6 +396,7 @@ export function createAgentTeamServer(
           ...(body.contextRefs ? { contextRefs: body.contextRefs as string[] } : {}),
           ...(body.requiredDelegations ? { requiredDelegations: body.requiredDelegations as AgentId[] } : {}),
           ...(typeof body.mustRecordKnowledge === 'boolean' ? { mustRecordKnowledge: body.mustRecordKnowledge } : {}),
+          ...(typeof body.deadlineAt === 'string' ? { deadlineAt: body.deadlineAt } : {}),
         });
         if (contextFiles.length) options.orchestrator?.attachProjectContext(task.id, contextFiles, body.boardId as string);
         options.orchestrator?.enqueue(task.id);

@@ -295,6 +295,7 @@ export class AgentRuntime {
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
       deadlineAt,
+      ...(input.deadlineAt ? { deadlineExplicit: true } : {}),
       budget,
       attempt: 0,
       ...(input.parentTaskId ? { parentTaskId: input.parentTaskId } : {}),
