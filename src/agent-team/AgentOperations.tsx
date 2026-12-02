@@ -3,8 +3,9 @@ import { Bot, MessageSquare, RefreshCw, Send, ShieldAlert, XCircle } from 'lucid
 import type { AgentDefinition, AgentMessage, AgentPatchProposal, AgentTask, CreateTaskInput, TaskState } from './contracts';
 import type { EmbeddedProject } from '../domain/types';
 import { applyExactReplacement, sha256Text } from './patch-utils';
-
-const API = 'http://127.0.0.1:5175/api/agent-team';
+import { AGENT_NAMES, agentRequest as request } from './agentApi';
+import { AgentPlans } from './AgentPlans';
+import { AgentKnowledge } from './AgentKnowledge';
 
 interface ProviderStatus {
   provider: 'ollama';
@@ -23,21 +24,9 @@ const STATE_LABELS: Record<TaskState, string> = {
   WAITING_FOR_HUMAN: 'Requiere atención', COMPLETED: 'Completada', FAILED: 'Fallida', CANCELLED: 'Cancelada',
 };
 
-const AGENT_NAMES: Record<AgentDefinition['id'], string> = {
-  structural_engineer: 'Ingeniería estructural',
-  software_engineer: 'Ingeniería de software',
-  mechatronics_engineer: 'Mecatrónica',
+const VERIFICATION_LABELS: Record<string, string> = {
+  COMPUTATIONAL: 'cálculo con herramienta', SOURCE_VERIFIED: 'fuente consultada', UNVERIFIED: 'sin evidencia verificable',
 };
-
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${API}${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  });
-  const body = await response.json() as T & { error?: string };
-  if (!response.ok) throw new Error(body.error ?? `El runtime respondió ${response.status}.`);
-  return body;
-}
 
 export function AgentOperations({ projects, onApplyPatch }: OperationsProps) {
   const [provider, setProvider] = useState<ProviderStatus | null>(null);
@@ -236,6 +225,8 @@ export function AgentOperations({ projects, onApplyPatch }: OperationsProps) {
               <strong>{task.goal}</strong>
               {task.error && <p className="agent-task-error">{task.error.message}</p>}
               {task.state === 'COMPLETED' && typeof task.result?.summary === 'string' && <p>{task.result.summary}</p>}
+              {task.state === 'COMPLETED' && typeof task.result?.verification === 'string' && <small>Respaldo: {VERIFICATION_LABELS[task.result.verification] ?? task.result.verification}{typeof task.result.model === 'string' ? ` · ${task.result.model}` : ''}</small>}
+              {task.planId && <small>Paso «{task.planStepId}» de un plan</small>}
               {task.parentTaskId && <small>Subtarea de {task.parentTaskId.slice(0, 8)}</small>}
               <div className="agent-task-actions">
                 {task.state === 'WAITING_FOR_HUMAN' && !patchProposals.some((proposal) => proposal.taskId === task.id && proposal.state === 'PENDING_APPROVAL') && <button className="secondary-button" disabled={busy || !provider?.available} onClick={() => void resumeTask(task)}>Reanudar</button>}
@@ -244,6 +235,11 @@ export function AgentOperations({ projects, onApplyPatch }: OperationsProps) {
             </article>)}
           </div>
         </section>
+      </div>
+
+      <div className="agent-columns">
+        <AgentPlans projectId={selectedProjectId} providerReady={Boolean(provider?.available)} agents={agents} />
+        <AgentKnowledge projectId={selectedProjectId} />
       </div>
 
       <section className="agent-panel agent-messages-panel">

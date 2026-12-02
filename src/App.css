@@ -794,6 +794,27 @@
 .agent-cancel-button { display: inline-flex; align-items: center; gap: 4px; padding: 5px 7px; border: 0; color: #d38c8c; background: transparent; font: inherit; font-size: 9px; cursor: pointer; }
 .agent-cancel-button:hover { color: #ffaaaa; }
 .agent-empty { padding: 22px 12px; border: 1px dashed #35404e; border-radius: 7px; color: #8390a0; font-size: 10px; text-align: center; }
+.agent-plans, .agent-knowledge { display: grid; gap: 11px; align-content: start; }
+.agent-plan-steps { display: grid; gap: 6px; margin: 0; padding-left: 16px; color: #9aa7b7; font-size: 9px; line-height: 1.5; }
+.agent-plan-steps li { padding-left: 2px; }
+.agent-plan-steps li > span:first-child { margin-right: 6px; }
+.agent-plan-steps b { color: #c9d3de; font-weight: 550; }
+.agent-plan-draft { display: grid; gap: 8px; padding: 11px; border: 1px solid #3a4656; border-radius: 7px; background: #141a22; }
+.agent-plan-draft > strong { color: #d9e2ec; font-size: 10px; }
+.agent-plan-draft ul { margin: 0; padding-left: 16px; font-size: 9px; }
+.agent-plan-step-edit { display: grid; gap: 5px; padding: 8px; border-radius: 5px; background: #19202a; }
+.agent-plan-step-edit span { color: #a7b2c0; font-size: 9px; }
+.agent-plan-step-edit select, .agent-plan-step-edit textarea, .agent-knowledge-filter input, .agent-knowledge-filter select, .agent-review-form input {
+  box-sizing: border-box; border: 1px solid #35404d; border-radius: 5px; padding: 6px 8px; color: #dce4ee; background: #141a22; font: inherit; font-size: 10px;
+}
+.agent-plan-step-edit textarea { width: 100%; resize: vertical; line-height: 1.5; }
+.agent-knowledge-filter { display: flex; flex-wrap: wrap; gap: 7px; }
+.agent-knowledge-filter input { flex: 1 1 160px; min-width: 0; }
+.agent-review-form { padding-top: 4px; }
+.agent-refs { overflow-wrap: anywhere; }
+.agent-level { padding: 3px 6px; border-radius: 4px; font-size: 8px; color: #c8ad83; background: #332b20; }
+.level-computational, .level-source_verified { color: #87bbfa; background: #202f41; }
+.level-human_reviewed, .level-physically_verified { color: #71cc98; background: #1f3429; }
 .agent-messages-panel { margin-top: 13px; }
 .agent-message { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 9px; padding: 9px; border: 1px solid #2a323e; border-radius: 6px; background: #161c24; }
 .agent-message-mark { display: grid; place-items: center; width: 27px; height: 27px; border-radius: 6px; color: #9fbcdf; background: #253143; }
