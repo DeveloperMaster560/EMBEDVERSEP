@@ -1,0 +1,50 @@
+# Fase 8 — broker MQTT AISLADO para validar la cadena del gemelo virtual VV-1.
+#
+# Mismo Mosquitto (2.1.2), mismo mosquitto.conf y misma ACL que la plataforma
+# (../mosquitto, montados en solo lectura: no se modifican). Proyecto Compose,
+# volúmenes y puerto propios, para no tocar el broker de la plataforma que ya
+# corre en el PC (1883/1884):
+#
+#   docker compose -p embedverse-fase8 -f plataforma/fase8/docker-compose.yml up -d
+#
+# Lo arranca y lo detiene `python -m gemelo_virtual.fase8`. Las contraseñas de
+# prueba se generan en ./secretos/ (fuera del repositorio, .gitignore).
+
+name: embedverse-fase8
+
+services:
+  broker-init:
+    image: eclipse-mosquitto:2.1.2-alpine
+    user: root
+    volumes:
+      - ../mosquitto:/plantilla:ro
+      - ./secretos/usuarios.txt:/secreto/usuarios.txt:ro
+      - config:/mosquitto/config
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        cp /plantilla/mosquitto.conf /plantilla/acl /mosquitto/config/
+        tr -d '\r' < /secreto/usuarios.txt > /mosquitto/config/passwd
+        mosquitto_passwd -U /mosquitto/config/passwd
+        chown -R mosquitto:mosquitto /mosquitto/config
+        chmod 0700 /mosquitto/config
+        chmod 0600 /mosquitto/config/passwd /mosquitto/config/acl
+    restart: "no"
+
+  broker:
+    image: eclipse-mosquitto:2.1.2-alpine
+    depends_on:
+      broker-init:
+        condition: service_completed_successfully
+    volumes:
+      - config:/mosquitto/config:ro
+      - datos:/mosquitto/data
+    ports:
+      - "127.0.0.1:${FASE8_PUERTO:-18883}:1883"
+    # Sin «restart»: la prueba de desconexión reinicia el broker a propósito.
+
+volumes:
+  config:
+  datos:

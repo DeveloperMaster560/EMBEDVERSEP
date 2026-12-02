@@ -45,3 +45,5 @@ __pycache__/
 
 # Gemelo virtual: datos sintéticos voluminosos (se regeneran con la configuración).
 plataforma/servicios/gemelo_virtual/datos/
+plataforma/fase8/secretos/
+plataforma/fase8/trabajo/

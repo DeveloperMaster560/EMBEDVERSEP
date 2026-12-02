@@ -14,7 +14,10 @@ firmware: FILTER_ID = sin-filtro-pendiente).
 
 from __future__ import annotations
 
+import os
+import shutil
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -50,14 +53,24 @@ class ResultadoIngesta:
     rechazos: int
 
 
+def compilador() -> str:
+    """CC del entorno, o el primero disponible (en Windows: gcc de MinGW-w64)."""
+    if os.environ.get("CC"):
+        return os.environ["CC"]
+    for c in ("cc", "gcc", "clang"):
+        if shutil.which(c):
+            return c
+    raise RuntimeError("No hay compilador de C (cc, gcc o clang): la placa simulada no se puede compilar.")
+
+
 def compilar_firmware(estacion: str, destino: Path) -> Path:
     """Compila la placa simulada con el id de la estación (se fija al compilar)."""
     destino.mkdir(parents=True, exist_ok=True)
-    binario = destino / f"shm-sim-{estacion}"
+    binario = destino / (f"shm-sim-{estacion}" + (".exe" if sys.platform == "win32" else ""))
     if binario.exists():
         return binario
     fuentes = ["src/app.c", "src/station.c", "src/shmbin.c", "src/sdring.c", "src/board_host.c", "src/sim_main.c"]
-    subprocess.run(["cc", "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-Iinclude",
+    subprocess.run([compilador(), "-std=c11", "-Wall", "-Wextra", "-Werror", "-O2", "-Iinclude",
                     f'-DSTATION_ID="{estacion}"', *fuentes, "-lm", "-o", str(binario)],
                    cwd=FIRMWARE, check=True)
     return binario

@@ -1,0 +1,7 @@
+# Gemelo virtual y Fase 8. Licencias: numpy y scipy BSD-3; paho-mqtt EPL-2.0/EDL-1.0
+# (la misma versión que la plataforma, servicios/requirements.txt).
+# En el Mac se validó con numpy 2.0.2 y scipy 1.13.1 (Python 3.9.6). Otras versiones
+# pueden cambiar los últimos decimales del OMA: el informe compara con tolerancia.
+numpy>=2.0,<2.4
+scipy>=1.13,<1.17
+paho-mqtt==2.2.0
