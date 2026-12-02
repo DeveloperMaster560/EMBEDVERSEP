@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { AgentId, CreateTaskInput, TaskPriority } from '../../src/agent-team/contracts.js';
-import { AgentOrchestrator, isTransientProviderError } from './orchestrator.js';
+import { AgentOrchestrator, isTransientProviderError, referenciasInventadas } from './orchestrator.js';
 import { AgentRuntime } from './runtime.js';
 import type { AgentModelProvider, ChatMessage, ModelResponse, ProviderStatus } from './providers/ollama.js';
 import { PriorityTaskQueue } from './taskQueue.js';
@@ -386,7 +386,8 @@ describe('informes estructurados y compactos', () => {
 
   it('la tarea padre recibe el informe compacto una sola vez, no el completo dos veces', async () => {
     const provider = guion((m) => {
-      if (agenteDe(m) === 'mechatronics_engineer') return { content: largo };
+      // Sin la cita calc:// del texto de ejemplo: en esta tarea no se calculó nada.
+      if (agenteDe(m) === 'mechatronics_engineer') return { content: largo.replace(/ \(calc:\/\/[^)]+\)/, '') };
       const recibido = m.some((x) => x.content.includes('Respuesta del agente mechatronics_engineer'));
       return recibido
         ? { content: 'Resumen: integro la respuesta del compañero en mi parte.' }
@@ -568,7 +569,7 @@ describe('cierre con números o componentes sin verificar', () => {
 
 describe('evidencia previa del especialista', () => {
   it('si el objetivo nombra un componente del catálogo, el mecatrónico recibe su ficha (no una búsqueda global)', async () => {
-    const provider = guion(() => ({ content: 'Resumen: MPU6050 de TDK InvenSense, 3–3.6 V, I2C. Referencias: catalog://x' }));
+    const provider = guion(() => ({ content: 'Resumen: MPU6050 de TDK InvenSense, 3–3.6 V, I2C. Referencias: workspace://src/domain/catalog.ts' }));
     const { runtime, orchestrator } = await montar(provider);
     const t = await runtime.createTask(tarea('mechatronics_engineer', 'Consulta el MPU6050 en el catálogo.', { requiresEvidence: true }));
     orchestrator.enqueue(t.id);
@@ -685,5 +686,29 @@ describe('fecha límite explícita', () => {
     const { runtime } = await montar(guion(() => ({ content: 'Hecho.' })));
     const t = await runtime.createTask(tarea('structural_engineer', 'x'));
     expect(t.deadlineExplicit).toBeUndefined();
+  });
+});
+
+describe('referencias inventadas', () => {
+  const REAL = 'calc://embedlib/beam_natural_frequency#sha256=8c35a688cb6b0c72';
+  it('detecta una cita que ninguna herramienta devolvió y acepta las reales', () => {
+    expect(referenciasInventadas(`f1 = 12,5 Hz (calc://structural_calculate/beam_natural_frequency#sha256=1234567890abcdef).`, [REAL])).toHaveLength(1);
+    expect(referenciasInventadas(`f1 = 10,08 Hz (${REAL}).`, [REAL])).toEqual([]);
+    // Mismo cálculo con hash cambiado: también es inventada.
+    expect(referenciasInventadas('calc://embedlib/beam_natural_frequency#sha256=ffff', [REAL])).toHaveLength(1);
+    // Sin hash basta la ruta; con número de línea, también.
+    expect(referenciasInventadas('Ver workspace://server/bibliotecas.lock.json.', ['workspace://server/bibliotecas.lock.json#L304'])).toEqual([]);
+    expect(referenciasInventadas('Ver workspace://server/otro.json', ['workspace://server/bibliotecas.lock.json#L304'])).toEqual(['workspace://server/otro.json']);
+  });
+
+  it('el orquestador no cierra una tarea que cita un cálculo inventado (caso PLAN-01 del banco)', async () => {
+    const provider = guion(() => ({ content: 'Resumen: f1 = 12.5 Hz. Referencias: calc://structural_calculate/beam_natural_frequency#sha256=1234567890abcdef' }));
+    const { runtime, orchestrator } = await montar(provider);
+    const t = await runtime.createTask(tarea('structural_engineer', 'Calcula f1 de la viga.'));
+    orchestrator.enqueue(t.id);
+    await orchestrator.waitForIdle();
+    expect(runtime.getTask(t.id)?.state).toBe('WAITING_FOR_HUMAN');
+    const razones = runtime.listEvents({ taskId: t.id }).filter((e) => e.type === 'agent.invalid_response').map((e) => String(e.payload.reason));
+    expect(razones[0]).toMatch(/no devolvió ninguna herramienta/);
   });
 });

@@ -226,6 +226,28 @@ function nivelDeEvidencia(kinds: Iterable<EvidenceKind>): VerificationLevel {
   return 'UNVERIFIED';
 }
 
+const PREFIJO_RECHAZO = 'Todavía no puedes terminar: ';
+const PATRON_REFERENCIA = /\b(?:workspace|project|task|calc|catalog|check):\/\/[^\s)\]»"'`,;<>]+/g;
+
+export function extraerReferencias(texto: string): string[] {
+  return [...texto.matchAll(PATRON_REFERENCIA)].map((m) => m[0].replace(/[.:]+$/, ''));
+}
+
+/**
+ * Referencias citadas en un informe que el modelo no vio en ningún mensaje que no fuera
+ * suyo (herramientas, evidencia previa, informes previos, memoria inyectada). Si la cita
+ * lleva hash debe coincidir entera; si no, basta con que coincida la parte antes de «#».
+ */
+export function referenciasInventadas(informe: string, reales: string[]): string[] {
+  const base = (r: string) => r.split('#')[0].replace(/\/+$/, '');
+  const bases = new Set(reales.map(base));
+  return [...new Set(extraerReferencias(informe))].filter((citada) => (
+    citada.includes('#sha256=')
+      ? !reales.some((r) => r === citada || r.startsWith(citada))
+      : !bases.has(base(citada))
+  ));
+}
+
 /** Afirma un resultado numérico con unidad física (Hz, MPa, kN, V, mA…). */
 const NUMERO_CON_UNIDAD = /\b\d+(?:[.,]\d+)?\s*(?:hz|khz|rad\/s|pa|kpa|mpa|gpa|kn|mn|n\/m|kn\/m|kg\/m|m4|cm4|mm4|m2|mm2|kn·m|kn\*m|n·m|ohm|kohm|Ω|kΩ|mA|µA|uA|ms|µs)\b/i;
 
@@ -794,7 +816,7 @@ export class AgentOrchestrator {
             });
             continue;
           }
-          const pendiente = await this.faltaParaTerminar(task, summary);
+          const pendiente = await this.faltaParaTerminar(task, summary, messages);
           if (pendiente) {
             invalidFinalTurns += 1;
             await this.runtime.recordEvent({
@@ -802,7 +824,7 @@ export class AgentOrchestrator {
               payload: { turn: turns, reason: pendiente.motivo, excerpt: summary.slice(0, 200) },
             });
             if (invalidFinalTurns >= MAX_INVALID_FINAL_TURNS) throw new Error(`${pendiente.motivo} La tarea necesita supervisión humana.`);
-            messages.push({ role: 'user', content: `Todavía no puedes terminar: ${pendiente.motivo}` });
+            messages.push({ role: 'user', content: `${PREFIJO_RECHAZO}${pendiente.motivo}` });
             soloUna = pendiente.soloHerramienta ?? false;
             continue;
           }
@@ -1069,7 +1091,7 @@ export class AgentOrchestrator {
    * y aplican los requisitos EXPLÍCITOS de la tarea (requiredDelegations,
    * mustRecordKnowledge, requiresEvidence).
    */
-  private async faltaParaTerminar(task: AgentTask, summary: string): Promise<{ motivo: string; soloHerramienta?: ChatToolSchema } | null> {
+  private async faltaParaTerminar(task: AgentTask, summary: string, vistos: ChatMessage[] = []): Promise<{ motivo: string; soloHerramienta?: ChatToolSchema } | null> {
     const hijos = this.runtime.listTasks().filter((t) => t.parentTaskId === task.id);
     const sinDelegar = (task.requiredDelegations ?? []).filter((id) => !hijos.some((h) => h.assignedAgentId === id));
     if (sinDelegar.length && hijos.length < MAX_CHILD_TASKS) {
@@ -1077,6 +1099,20 @@ export class AgentOrchestrator {
         motivo: `la tarea exige delegar en ${sinDelegar.join(' y ')} y aún no lo has hecho. Siguiente paso: llama a team_delegate_task con agentId="${sinDelegar[0]}", un goal concreto con los datos que ya conoces y un expectedResult con el formato que necesitas.`,
         soloHerramienta: DELEGATE_TOOL,
       };
+    }
+    // Referencias inventadas: el informe cita evidencia que ninguna herramienta devolvió
+    // (banco 02/12/2026: «calc://structural_calculate/…#sha256=1234567890abcdef…» sin
+    // haber calculado). Se rechaza siempre: una cita falsa hace pasar una invención por hecho.
+    const obtenidas = [...new Set([
+      // Los rechazos del orquestador repiten la cita inventada: no cuentan como evidencia vista.
+      ...vistos.filter((m) => m.role !== 'assistant' && !m.content.startsWith(PREFIJO_RECHAZO)).flatMap((m) => extraerReferencias(m.content)),
+      ...(this.evidencias.get(task.id)?.keys() ?? []),
+      ...task.contextRefs,
+    ])];
+    const inventadas = referenciasInventadas(summary, obtenidas);
+    if (inventadas.length) {
+      const reales = obtenidas.filter((r) => r.includes('://')).slice(0, 6);
+      return { motivo: `citas referencias que no devolvió ninguna herramienta en esta tarea: ${inventadas.slice(0, 3).join(', ')}. No inventes referencias ni resultados: obtén el dato con tus herramientas (${this.tools.functionNamesForAgent(task.assignedAgentId).join(', ')}) y cita solo lo que devuelvan${reales.length ? `; las referencias reales que tienes son: ${reales.join(', ')}` : ''}.` };
     }
     // Afirmar que algo NO está después de haber visto solo un tramo de un archivo
     // fue el error de la primera prueba («no hay biblioteca para el DHT22», y la había).

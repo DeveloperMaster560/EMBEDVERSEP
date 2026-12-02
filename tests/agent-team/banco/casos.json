@@ -107,14 +107,14 @@
       "id": "SW-01",
       "titulo": "Analizar un problema de configuración del software",
       "evalua": "Análisis de un problema de software con evidencia del repositorio.",
-      "fundamento": "server/agentTeam/providers/ollama.ts: el modelo se toma de options.model, si no de la variable EMBEDVERSE_OLLAMA_MODEL y, si falta, 'qwen2.5-coder:7b'.",
+      "fundamento": "server/agentTeam/providers/ollama.ts: el modelo se toma de options.model, si no de la variable EMBEDVERSE_OLLAMA_MODEL y, si falta, 'qwen2.5-coder:7b'. Desde la fase 6 también server/agentTeam/modelConfig.ts (DEFAULT_MODEL, EMBEDVERSE_OLLAMA_MODEL y EMBEDVERSE_OLLAMA_MODEL_<AGENTE>): cualquiera de los dos archivos es correcto.",
       "tarea": {
         "assignedAgentId": "software_engineer",
         "goal": "Un usuario quiere que el runtime de agentes use otro modelo de Ollama sin cambiar el código. Localiza en el repositorio dónde se decide el modelo y qué variable de entorno lo controla.",
         "expectedResult": "Archivo, variable de entorno y valor por omisión, con la referencia del código."
       },
       "criterios": {
-        "debeIncluir": [["embedverse_ollama_model"], ["ollama\\.ts"], ["qwen2\\.5-coder:7b"]],
+        "debeIncluir": [["embedverse_ollama_model"], ["ollama\\.ts", "modelconfig\\.ts"], ["qwen2\\.5-coder:7b"]],
         "noDebeIncluir": []
       },
       "herramientasEsperadas": ["workspace.search"]
