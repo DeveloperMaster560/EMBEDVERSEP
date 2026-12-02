@@ -286,7 +286,29 @@ No se descargó ningún modelo de lenguaje ni motor de elementos finitos.
 6. Mostrar el espectro y los modos identificados en la app (vista SHM) [PR].
 7. Umbrales: solo con respaldo técnico y aprobación de ingenierías [PA].
 
-## 10. Cómo reproducir
+## 10. Contraste con el equipo de agentes (qwen2.5-coder:7b)
+
+El encargo asigna responsabilidades a `structural_engineer`,
+`mechatronics_engineer` y `software_engineer`. Se lanzó un plan de dos pasos en
+un runtime aislado: el estructural debía calcular f1–f3 del VV-1 con su
+herramienta de embedlib y el mecatrónico verificar el muestreo con
+`signal_sampling_plan`. **El contraste falló:**
+
+- El estructural respondió que «no se han proporcionado» la masa y la inercia,
+  aunque estaban en el objetivo (y él mismo las repite en «Supuestos»). No
+  calculó.
+- El mecatrónico, sin el dato anterior, tomó 3 Hz en vez de 3,65 Hz; su
+  cálculo es real (`calc://sampling#sha256=8271fdca…`), pero recomendó
+  **bajar** el muestreo a 30 Hz, lo que no tiene sentido para una estación que
+  guarda señal cruda.
+
+Conclusión: con un modelo de 7B los agentes **no** son fiables para esta
+ingeniería; por eso toda la prueba se hizo con código determinista y
+verificable. Hallazgo para el runtime [PR]: rechazar un cierre que declara
+«faltan datos» cuando esos datos aparecen en el propio objetivo, y añadir este
+caso al banco de agentes.
+
+## 11. Cómo reproducir
 
 ```sh
 cd plataforma/servicios
