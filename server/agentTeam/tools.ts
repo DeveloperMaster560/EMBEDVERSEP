@@ -19,6 +19,15 @@ const SKIP_DIRECTORY_NAMES = new Set([
   'coverage', 'secretos', 'secrets', 'datos', '__pycache__',
 ]);
 const SKIP_FILE_NAMES = /^(?:\.env(?:\..*)?|.*(?:secret|credential|password|token).*)$|\.(?:pem|p12|pfx|key)$/i;
+/** Orden de los resultados de búsqueda: código, configuración, pruebas, documentación. */
+export function rangoBusqueda(ruta: string): number {
+  const ext = path.extname(ruta).toLowerCase();
+  if (['.md', '.txt'].includes(ext)) return 3;
+  if (/(?:^|\/)(?:tests?|__tests__)\/|\.(?:test|spec)\.[cm]?[jt]sx?$/.test(ruta)) return 2;
+  if (['.json', '.yaml', '.yml', '.toml', '.xml', '.svg', '.html', '.css'].includes(ext)) return 1;
+  return 0;
+}
+
 const TEXT_EXTENSIONS = new Set([
   '.c', '.cc', '.cpp', '.css', '.h', '.hpp', '.html', '.ino', '.js', '.json', '.md', '.mjs', '.ps1',
   '.py', '.sh', '.sql', '.svg', '.toml', '.ts', '.tsx', '.txt', '.xml', '.yaml', '.yml',
@@ -219,7 +228,10 @@ export class WorkspaceToolRegistry {
     const startPath = typeof args.path === 'string' && args.path.trim() ? args.path.trim() : '.';
     const start = await this.resolveSearchDirectory(startPath);
     const root = await this.rootPromise;
-    const matches: { path: string; line: number; text: string }[] = [];
+    let matches: { path: string; line: number; text: string }[] = [];
+    // La documentación se guarda aparte para que no agote el cupo antes de llegar al código
+    // (banco SW-01: los .md de la raíz salían primero y el agente citaba el documento).
+    const docs: { path: string; line: number; text: string }[] = [];
     let filesScanned = 0;
     let bytesScanned = 0;
     let truncated = false;
@@ -258,7 +270,9 @@ export class WorkspaceToolRegistry {
         for (let index = 0; index < lines.length; index += 1) {
           if (lines[index].toLocaleLowerCase().includes(query.toLocaleLowerCase())) {
             if (!/(?:api[_-]?key|password|secret|token)\s*[:=]/i.test(lines[index])) {
-              matches.push({ path: display, line: index + 1, text: lines[index].slice(0, 500) });
+              const destino = rangoBusqueda(display) === 3 ? docs : matches;
+              if (destino === docs && docs.length >= MAX_SEARCH_MATCHES) { truncated = true; continue; }
+              destino.push({ path: display, line: index + 1, text: lines[index].slice(0, 500) });
             }
             if (matches.length >= MAX_SEARCH_MATCHES) {
               truncated = true;
@@ -286,6 +300,13 @@ export class WorkspaceToolRegistry {
       }
     } else {
       await walk(start.absolute, 0);
+      const todas = [...matches, ...docs];
+      if (todas.length > MAX_SEARCH_MATCHES) truncated = true;
+      matches = todas
+        .map((m, i) => ({ m, i, r: rangoBusqueda(m.path) }))
+        .sort((a, b) => a.r - b.r || a.i - b.i)
+        .slice(0, MAX_SEARCH_MATCHES)
+        .map(({ m }) => m);
     }
     const text = JSON.stringify({ query, matches, filesScanned, bytesScanned, truncated });
     assertNoCredentialMaterial(text);

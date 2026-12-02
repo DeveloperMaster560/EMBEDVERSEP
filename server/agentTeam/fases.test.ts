@@ -712,3 +712,21 @@ describe('referencias inventadas', () => {
     expect(razones[0]).toMatch(/no devolvió ninguna herramienta/);
   });
 });
+
+describe('orden de la búsqueda', () => {
+  it('código antes que configuración, pruebas y documentación', async () => {
+    const { rangoBusqueda } = await import('./tools.js');
+    const rutas = ['AGENT_TEAM_ARCHITECTURE.md', 'tests/agent-team/banco.test.mjs', 'package.json', 'server/agentTeam/modelConfig.ts', 'server/agentTeam/x.test.ts'];
+    expect([...rutas].sort((a, b) => rangoBusqueda(a) - rangoBusqueda(b))).toEqual([
+      'server/agentTeam/modelConfig.ts', 'package.json', 'tests/agent-team/banco.test.mjs', 'server/agentTeam/x.test.ts', 'AGENT_TEAM_ARCHITECTURE.md',
+    ]);
+  });
+
+  it('en el repositorio real, EMBEDVERSE_OLLAMA_MODEL aparece primero en código, no en un .md', async () => {
+    const { WorkspaceToolRegistry: AgentToolRegistry } = await import('./tools.js');
+    const reg = new AgentToolRegistry(process.cwd(), { domainTools: false });
+    const ev = await reg.execute('software_engineer', 'workspace.search', { query: 'EMBEDVERSE_OLLAMA_MODEL' });
+    const primero = JSON.parse(ev.text).matches[0].path as string;
+    expect(primero).toMatch(/\.(?:ts|mjs|js)$/);
+  });
+});

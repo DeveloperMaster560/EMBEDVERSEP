@@ -267,16 +267,30 @@ Con el modelo en CPU del PC, el banco completo tardará unas 2–3 veces más qu
 
 - Con un modelo de 7B en CPU, el contenido sigue sin ser fiable sin revisión humana. Las herramientas reducen invenciones, pero el modelo puede pasar entradas erróneas a una herramienta correcta (EST-02).
 - `software_run_tests`, `software_lint` y `software_git_inspect` solo se probaron con un ejecutor simulado.
-- No hay una herramienta de muestreo / Nyquist para el mecatrónico (PLAN-01).
-- `deadlineAt` sigue sin aplicarse (§5).
-- La UI no muestra todavía los planes ni la revisión de memoria; solo están la API y el MCP **[PR]**.
+- ~~No hay herramienta de muestreo~~ → `signal.sampling_plan` (02/12) **[P]**.
+- ~~`deadlineAt` sin aplicar~~ → se aplica cuando la fecha la fija quien crea la tarea; la calculada por omisión sigue siendo orientativa (02/12) **[P]**.
+- ~~La UI no muestra planes ni revisión de memoria~~ → paneles «Planes» y «Memoria del equipo» en el Centro de operaciones (02/12). Probado en Chrome sin ventana: revisar una hipótesis la pasa a «Revisado» sin errores de consola. La propuesta y ejecución de un plan desde la UI **no** se probó con un modelo real **[P]** (memoria) / **[NP]** (planes).
 - El banco tiene 11 casos: sirve para detectar regresiones, no para medir diferencias finas.
 
 ## 19. Recomendaciones para la siguiente versión
 
-1. Añadir a embedlib (o al puente) una función de **muestreo** (Nyquist y margen recomendado) para el mecatrónico **[PR]**.
-2. Pantallas en la UI para planes y para revisar o retirar memoria **[PR]**.
+1. ~~Función de muestreo~~ — hecha (§20).
+2. ~~Pantallas de planes y memoria~~ — hechas (§20).
 3. Ampliar el banco a ~30 casos y correrlo en cada cambio del runtime **[PR]**.
 4. Evaluar un modelo mayor con mejor uso de herramientas (p. ej. qwen2.5-coder:14b o qwen3:8b) **solo** con GPU o en el Mac, y siempre con el banco **[PA]**: descarga de varios GB.
-5. Distinguir la fecha límite explícita de la calculada para poder aplicar `deadlineAt` **[PR]**.
+5. ~~Fecha límite explícita~~ — hecha (§20).
 6. Token local opcional en la API si el runtime llega a exponerse fuera de loopback **[PR]**.
+
+## 20. Continuación (02/12/2026)
+
+| Commit | Cambio | Estado |
+|---|---|---|
+| 5691243 | `signal.sampling_plan` (Nyquist 2·f, FFT 2,56·f, recomendada 10·f, aviso si el sensor no llega) y evidencia previa de bibliotecas | P |
+| 22074a0 | `deadlineAt` aplicado solo si es explícito (API incluida); FAILED con `DEADLINE_EXCEEDED`; una respuesta que llega tras abortar ya no se acepta | P |
+| 04571bc | **Referencias inventadas**: un informe que cita `calc://`, `catalog://`, `workspace://`… que ninguna herramienta devolvió en la tarea se rechaza siempre | P |
+| 8ec6985 | UI de planes y de revisión de memoria | P (memoria, en navegador) / NP (planes con modelo real) |
+
+**Por qué el control de referencias.** En el banco del 02/12, PLAN-01 el estructural no calculó: escribió f1 = 12,5 Hz y citó `calc://structural_calculate/beam_natural_frequency#sha256=1234567890abcdef…`. La comprobación «número sin cálculo» no lo vio porque había usado `unit_convert`. Ahora toda cita debe aparecer en lo que el modelo vio en la tarea (resultados de herramientas, evidencia previa, contexto, informes previos); si lleva hash, debe coincidir entera. Los propios mensajes de rechazo no cuentan como evidencia, porque repiten la cita inventada.
+
+**SW-01.** El criterio aceptaba solo `ollama.ts`; desde la fase 6 el modelo se decide también en `modelConfig.ts`, que es igual de correcto. Se amplió el criterio; el caso falló antes por citar un documento y no el código.
+
