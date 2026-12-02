@@ -399,3 +399,15 @@ Las versiones probadas **localmente** fueron FastAPI 0.162.5 y pydantic 2.14.3 s
 - MinIO, fin de los binarios comunitarios: https://itsfoss.com/news/minio-moves-away-from-open-source/ · https://dev.to/rosgluk/minio-ce-in-2026-retired-upstream-source-only-and-what-to-use-1k02
 - Precios de S3: https://www.cloudforecast.io/blog/amazon-s3-pricing-and-optimization-guide/ · EC2 us-east-2: https://www.doit.com/compute/spot/us-east-2/t3.medium · IPv4: https://www.instaclustr.com/blog/aws-public-ipv4-address-charge-and-instaclustr-customer-impact/
 - Docker Desktop: https://docs.docker.com/desktop/setup/install/
+
+---
+
+## 16. Procesamiento modal (prueba de concepto con datos sintéticos, 02/12/2026)
+
+La API declaraba «procesar señal: fase posterior». Esa fase empezó como prueba
+de concepto en `servicios/gemelo_virtual/`: lee las ventanas SHMW de la microSD
+(no MQTT, que solo lleva resúmenes), identifica frecuencias con FDD y SSI-COV y
+compara con un modelo de un vano **virtual**. Resultado y limitaciones en
+`EXPERIMENTO_GEMELO_VIRTUAL.md` (raíz del repositorio). Es un **gemelo digital
+experimental validado con datos sintéticos**: no hay mediciones de La Novena ni
+umbrales aprobados, y no se integra todavía en la ingesta ni en la API.

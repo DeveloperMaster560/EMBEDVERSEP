@@ -1,0 +1,3452 @@
+{
+ "aceptacion": {
+  "cadena_integra": true,
+  "cambios_detectados_ssi": {
+   "B1": true,
+   "D1": true,
+   "D2": true,
+   "D3": true,
+   "D4": true
+  },
+  "controles_sin_falsa_alarma": true,
+  "error_max_controlado": {
+   "fdd": 0.005787843084458155,
+   "ssi": 0.0025451701928068697
+  },
+  "recupera_frecuencias_controlado": true
+ },
+ "aviso": "Datos SINTÉTICOS de un vano virtual (VV-1). No son mediciones del Viaducto de La Novena ni de ninguna obra; el sistema no diagnostica daños reales.",
+ "coherencia_fisica": {
+  "B1": {
+   "1": {
+    "cambio_mef_rel": 0.2962742927312787,
+    "mismo_signo": true,
+    "residuo_identificado_rel": 0.29550562727060364
+   },
+   "2": {
+    "cambio_mef_rel": 0.0855958566221302,
+    "mismo_signo": true,
+    "residuo_identificado_rel": 0.08728504444141748
+   },
+   "3": {
+    "cambio_mef_rel": 0.04027139555732129,
+    "mismo_signo": true,
+    "residuo_identificado_rel": 0.039497909377406874
+   }
+  },
+  "D1": {
+   "1": {
+    "cambio_mef_rel": -0.025320611021822148,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.02451649504494573
+   },
+   "2": {
+    "cambio_mef_rel": -0.02532055608796724,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.023068410686458568
+   },
+   "3": {
+    "cambio_mef_rel": -0.025320564323172534,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.023367196724457057
+   }
+  },
+  "D2": {
+   "1": {
+    "cambio_mef_rel": -0.05131655362612064,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.05110329480935539
+   },
+   "2": {
+    "cambio_mef_rel": -0.05131670137877897,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.049756321709488106
+   },
+   "3": {
+    "cambio_mef_rel": -0.05131670248597353,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.05298072231258581
+   }
+  },
+  "D3": {
+   "1": {
+    "cambio_mef_rel": -0.06029669746118693,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.06123247324011503
+   },
+   "2": {
+    "cambio_mef_rel": -0.0021475377870345813,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.005525539428580602
+   },
+   "3": {
+    "cambio_mef_rel": -0.051287374875492286,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.04968881775210221
+   }
+  },
+  "D4": {
+   "1": {
+    "cambio_mef_rel": -0.006770709727851876,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.008361098231974675
+   },
+   "2": {
+    "cambio_mef_rel": -0.023235453641196835,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.024002933839067313
+   },
+   "3": {
+    "cambio_mef_rel": -0.039367707522944495,
+    "mismo_signo": true,
+    "residuo_identificado_rel": -0.04083889626631044
+   }
+  }
+ },
+ "config": {
+  "adquisicion": {
+   "aceleracion_rms_objetivo_g": 0.0005,
+   "duracion_s": 1800,
+   "excitacion": "Ruido blanco gaussiano estacionario en cada nudo (idealización de tráfico y viento ambiente).",
+   "inicio_epoch_s": 1795176000,
+   "modos_simulados": 12,
+   "muestreo_hz": 200,
+   "ruido_densidad_g_rthz": 2.5e-05,
+   "ruido_supuesto": "Densidad de ruido del ADXL355 ADOPTADA de 25 µg/√Hz, pendiente de cotejar con la hoja de datos (el mapa de registros del firmware tampoco está cotejado). El firmware cuantiza a 20 bits (rango ±2 g)."
+  },
+  "amortiguamiento": {
+   "razon_modal": 0.015,
+   "supuesto": "1,5 % en todos los modos (supuesto de modelación, no identificado)."
+  },
+  "estaciones": [
+   {
+    "id": "SD-V1-Q1",
+    "posicion_rel": 0.25
+   },
+   {
+    "id": "SD-V1-M",
+    "posicion_rel": 0.5
+   },
+   {
+    "id": "SD-V1-Q3",
+    "posicion_rel": 0.75
+   }
+  ],
+  "id": "VV-1",
+  "naturaleza": "VIRTUAL. Viga cajón biapoyada con propiedades SUPUESTAS. No representa el Viaducto de La Novena (atirantado, continuo, con tirantes y pilonos): la luz de 129,2 m se adopta solo como escala, igual a la luz publicada de su vano lateral.",
+  "oma": {
+   "decimacion": 5,
+   "fdd_banda_hz": [
+    0.15,
+    8.0
+   ],
+   "fdd_nperseg": 8192,
+   "ssi_decimacion": 10,
+   "ssi_filas_bloque": 80,
+   "ssi_ordenes": [
+    6,
+    40,
+    2
+   ]
+  },
+  "semilla": 20261202,
+  "temperatura": {
+   "coef_modulo_por_c": -0.003,
+   "ruido_pt100_c": 0.1,
+   "supuesto": "E(T) = E_ref·(1 + β·(T − T_ref)) con β = −0,3 %/°C, de modo que f ∝ √E varía ≈ −0,15 %/°C. Valor adoptado para el experimento, no medido; la sensibilidad térmica real de un puente se determina con su propio registro de referencia."
+  },
+  "vano": {
+   "elementos": 120,
+   "inercia_m4": 30.0,
+   "luz_m": 129.2,
+   "masa_lineal_kg_m": 55000.0,
+   "modulo_elasticidad_pa": 34000000000.0,
+   "supuestos": [
+    "Euler-Bernoulli, flexión vertical en el plano; sin cortante, torsión ni efectos de segundo orden.",
+    "Sección constante; E, I y masa lineal son valores supuestos del orden de un tablero cajón de hormigón, no de la obra.",
+    "Apoyos: desplazamiento vertical impedido; giro libre salvo que el escenario añada un resorte de giro.",
+    "Masa consistente por elemento; la masa de pavimento y barandas va incluida en masa_lineal."
+   ],
+   "temperatura_referencia_c": 20.0
+  }
+ },
+ "denominacion": "GEMELO DIGITAL EXPERIMENTAL VALIDADO CON DATOS SINTÉTICOS (si se cumplen los criterios)",
+ "evaluacion": {
+  "fdd": {
+   "ajuste_temperatura": {
+    "1": {
+     "a_hz": 0.41535073462317923,
+     "b_hz_por_c": -0.0005215720666394185,
+     "n": 12,
+     "pendiente_rel_por_c": -0.0012557388808102313,
+     "sigma_hz": 0.002209182000774861,
+     "sxx": 306.1813384425,
+     "t_max_c": 28.2099,
+     "t_media_c": 20.614975,
+     "t_min_c": 11.8704
+    },
+    "2": {
+     "a_hz": 1.6682070337082038,
+     "b_hz_por_c": -0.002529840346529458,
+     "n": 12,
+     "pendiente_rel_por_c": -0.0015165026255200215,
+     "sigma_hz": 0.008338106330328462,
+     "sxx": 306.1813384425,
+     "t_max_c": 28.2099,
+     "t_media_c": 20.614975,
+     "t_min_c": 11.8704
+    },
+    "3": {
+     "a_hz": 3.7505909947699085,
+     "b_hz_por_c": -0.005012991565239622,
+     "n": 12,
+     "pendiente_rel_por_c": -0.0013365871064667128,
+     "sigma_hz": 0.015670998091819047,
+     "sxx": 306.1813384425,
+     "t_max_c": 28.2099,
+     "t_media_c": 20.614975,
+     "t_min_c": 11.8704
+    }
+   },
+   "cambios": {
+    "B1": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": true,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": 0.28549122600261234,
+       "t": 45.668271905628934
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": 0.08624648138760654,
+       "t": 14.568222980463345
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": 0.0426172032630503,
+       "t": 8.657424079804187
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "D1": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": false,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.028297901441313757,
+       "t": -4.8772389897772195
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.01908666269870578,
+       "t": -3.478119034681075
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.01916626235115761,
+       "t": -4.196712774893017
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "D2": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": true,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.059059243390940784,
+       "t": -8.765391234970323
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.0462813242755745,
+       "t": -7.246722589840568
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.054100755758282326,
+       "t": -10.194082949937286
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "D3": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": false,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.05804596710568048,
+       "t": -9.837391361891994
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.00302620290647982,
+       "t": -0.5435816264083785
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.05468447417953255,
+       "t": -11.78291394096194
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "D4": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": false,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.004358202187463009,
+       "t": -0.7129676311199138
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.01163132748470944,
+       "t": -2.0098836791677757
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.04086869606226726,
+       "t": -8.491355904241058
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    }
+   },
+   "control": {
+    "CTRL-0": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": true,
+     "modos_evaluados": 3,
+     "novedad": false,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": 0.0020238292118861163,
+       "t": 0.3092893046685783
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": 0.0036680052299699856,
+       "t": 0.5915865712862097
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": 0.001365971666424311,
+       "t": 0.2650567064486981
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "CTRL-1": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": false,
+     "modos_evaluados": 3,
+     "novedad": false,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": 0.002329392012681953,
+       "t": 0.4090480963720059
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": 0.0026168534454792235,
+       "t": 0.4865265708945414
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": 0.002221693678257822,
+       "t": 0.4958536310482432
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "CTRL-2": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": true,
+     "modos_evaluados": 3,
+     "novedad": false,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": 0.0004743911124667707,
+       "t": 0.074558364159433
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.0011508395670322587,
+       "t": -0.19094977164290228
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.0035117902579717797,
+       "t": -0.700873835514291
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    }
+   }
+  },
+  "ssi": {
+   "ajuste_temperatura": {
+    "1": {
+     "a_hz": 0.4158029994717731,
+     "b_hz_por_c": -0.0005456160928666325,
+     "n": 12,
+     "pendiente_rel_por_c": -0.001312198549697263,
+     "sigma_hz": 0.0008581338394724993,
+     "sxx": 306.1813384425,
+     "t_max_c": 28.2099,
+     "t_media_c": 20.614975,
+     "t_min_c": 11.8704
+    },
+    "2": {
+     "a_hz": 1.673476313106271,
+     "b_hz_por_c": -0.0026541045120520293,
+     "n": 12,
+     "pendiente_rel_por_c": -0.0015859827182886962,
+     "sigma_hz": 0.0020109558258388617,
+     "sxx": 306.1813384425,
+     "t_max_c": 28.2099,
+     "t_media_c": 20.614975,
+     "t_min_c": 11.8704
+    },
+    "3": {
+     "a_hz": 3.745891855484472,
+     "b_hz_por_c": -0.005019249645310082,
+     "n": 12,
+     "pendiente_rel_por_c": -0.0013399344772757518,
+     "sigma_hz": 0.004282444296637558,
+     "sxx": 306.1813384425,
+     "t_max_c": 28.2099,
+     "t_media_c": 20.614975,
+     "t_min_c": 11.8704
+    }
+   },
+   "cambios": {
+    "B1": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": true,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": 0.29550562727060364,
+       "t": 121.62204820547448
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": 0.08728504444141748,
+       "t": 61.19853861671858
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": 0.039497909377406874,
+       "t": 29.322115757068946
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "D1": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": false,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.02451649504494573,
+       "t": -10.874808754873177
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.023068410686458568,
+       "t": -17.454858976762413
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.023367196724457057,
+       "t": -18.698335159631043
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "D2": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": true,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.05110329480935539,
+       "t": -19.51070520164973
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.049756321709488106,
+       "t": -32.33068405876475
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.05298072231258581,
+       "t": -36.48170705826776
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "D3": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": false,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.06123247324011503,
+       "t": -26.721609305826128
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.005525539428580602,
+       "t": -4.1239279883426025
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.04968881775210221,
+       "t": -39.12780363761488
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "D4": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": false,
+     "modos_evaluados": 3,
+     "novedad": true,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.008361098231974675,
+       "t": -3.5194900589819746
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": -0.024002933839067313,
+       "t": -17.21783438631226
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.04083889626631044,
+       "t": -31.008406332506443
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    }
+   },
+   "control": {
+    "CTRL-0": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": true,
+     "modos_evaluados": 3,
+     "novedad": false,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": 0.0003914198804431891,
+       "t": 0.15388834317148697
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": 0.0016819678297710775,
+       "t": 1.1258378206535364
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.0006464814972162359,
+       "t": -0.4584241678732818
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "CTRL-1": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": false,
+     "modos_evaluados": 3,
+     "novedad": false,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": 0.000557927127879168,
+       "t": 0.252221551670324
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": 0.0003522889377193687,
+       "t": 0.2720643479691045
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": 0.0008097821763659298,
+       "t": 0.660495303894821
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    },
+    "CTRL-2": {
+     "alfa_global": 0.01,
+     "extrapola_temperatura": true,
+     "modos_evaluados": 3,
+     "novedad": false,
+     "por_modo": {
+      "1": {
+       "gl": 10,
+       "residuo_rel": -0.0022599754098221337,
+       "t": -0.9138333722451838
+      },
+      "2": {
+       "gl": 10,
+       "residuo_rel": 0.00017340984168038524,
+       "t": 0.11942287406283875
+      },
+      "3": {
+       "gl": 10,
+       "residuo_rel": -0.00040188368580545774,
+       "t": -0.29310811213364263
+      }
+     },
+     "umbral_t_por_modo": {
+      "1": 3.827337474731346,
+      "2": 3.827337474731346,
+      "3": 3.827337474731346
+     }
+    }
+   }
+  }
+ },
+ "huella_config": "920fa77f8bbeb96f",
+ "rapido": false,
+ "referencia": {
+  "analitica_biapoyada_hz": [
+   0.4052411982535661,
+   1.6209647930142643,
+   3.6471707842820944,
+   6.483859172057057,
+   10.131029956339152,
+   14.588683137128378
+  ],
+  "escenarios_mef_hz": {
+   "B1": [
+    0.5253037003644333,
+    1.7597126659431575,
+    3.794047542615067,
+    6.634980525633385,
+    10.284749435306594,
+    14.744152532832336
+   ],
+   "D1": [
+    0.3949802079468695,
+    1.5799210656746654,
+    3.5548224564859146,
+    6.319684716602949,
+    9.87450855997234,
+    14.219295437652933
+   ],
+   "D2": [
+    0.3844455819644886,
+    1.5377822293343357,
+    3.4600100983500686,
+    6.151129419832549,
+    9.6111408671668,
+    13.840045878694838
+   ],
+   "D3": [
+    0.38080645804386704,
+    1.6174837125506083,
+    3.460117061157036,
+    6.431396550604642,
+    9.711551275006533,
+    14.349491200774182
+   ],
+   "D4": [
+    0.4024973914980345,
+    1.5833009433363099,
+    3.5035901248410517,
+    6.18854616923955,
+    9.711988477596677,
+    14.10414947546269
+   ]
+  },
+  "mef_hz": [
+   0.40524116177418495,
+   1.6209647957008286,
+   3.6471708813856414,
+   6.48385971386025,
+   10.131032019247327,
+   14.588689300368888
+  ],
+  "observabilidad": [
+   {
+    "amplitud_max_sensores_rel": 1.0,
+    "frecuencia_hz": 0.40524116177418495,
+    "modo": 1,
+    "observable": true
+   },
+   {
+    "amplitud_max_sensores_rel": 1.0,
+    "frecuencia_hz": 1.6209647957008286,
+    "modo": 2,
+    "observable": true
+   },
+   {
+    "amplitud_max_sensores_rel": 0.9999999994860552,
+    "frecuencia_hz": 3.6471708813856414,
+    "modo": 3,
+    "observable": true
+   },
+   {
+    "amplitud_max_sensores_rel": 2.467678892694089e-10,
+    "frecuencia_hz": 6.48385971386025,
+    "modo": 4,
+    "observable": false
+   },
+   {
+    "amplitud_max_sensores_rel": 1.0,
+    "frecuencia_hz": 10.131032019247327,
+    "modo": 5,
+    "observable": true
+   },
+   {
+    "amplitud_max_sensores_rel": 0.9999999998424383,
+    "frecuencia_hz": 14.588689300368888,
+    "modo": 6,
+    "observable": true
+   },
+   {
+    "amplitud_max_sensores_rel": 1.0,
+    "frecuencia_hz": 19.856834252402326,
+    "modo": 7,
+    "observable": true
+   },
+   {
+    "amplitud_max_sensores_rel": 1.7401551178287843e-10,
+    "frecuencia_hz": 25.935471299332296,
+    "modo": 8,
+    "observable": false
+   }
+  ]
+ },
+ "registros": [
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia, temperatura de referencia",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.00521447967170328,
+     "f_id_hz": 0.40312806796765094,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": 0.9999085576625485,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.005787843084458155,
+     "f_id_hz": 1.630346709340221,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": 0.9997461966538451,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0011325900592473418,
+     "f_id_hz": 3.6513016367314783,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.9998668245938049,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40313,
+    1.63035,
+    3.6513
+   ],
+   "frecuencias_modelo_hz": [
+    0.405241,
+    1.620965,
+    3.647171,
+    6.48386,
+    10.131032,
+    14.588689
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "S0-control",
+   "semilla": 14534428631729275082,
+   "ssi": [
+    {
+     "amortiguamiento": 0.016211292996036367,
+     "error_rel": -0.0012173231263876885,
+     "f_id_hz": 0.40474788044234955,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": 0.9982532840717976,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01364485719462485,
+     "error_rel": 0.0025451701928068697,
+     "f_id_hz": 1.6250904506622899,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": 0.9998774136739682,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.01315298259410043,
+     "error_rel": -0.001235618055691025,
+     "f_id_hz": 3.642664377039749,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.9977027867689625,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40475,
+    1.62509,
+    3.64266
+   ],
+   "temperatura_c": 20.0,
+   "temperatura_pt100_c": 20.0668
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia, ruido ×4",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 4.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.002967225083704922,
+     "f_id_hz": 0.4064436317382625,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": 0.9945112122943106,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.003353747726181041,
+     "f_id_hz": 1.6264011263975824,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": 0.9979150048050255,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0037352018483237325,
+     "f_id_hz": 3.6335479678010416,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.9916869029634674,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40644,
+    1.6264,
+    3.63355
+   ],
+   "frecuencias_modelo_hz": [
+    0.405241,
+    1.620965,
+    3.647171,
+    6.48386,
+    10.131032,
+    14.588689
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "S0-ruido-x4",
+   "semilla": 17777790267811253702,
+   "ssi": [
+    {
+     "amortiguamiento": 0.012486672791831304,
+     "error_rel": 0.0022162011404372713,
+     "f_id_hz": 0.40613928590183834,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": 0.9974795477180359,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.017743712175059427,
+     "error_rel": -0.003568696361007917,
+     "f_id_hz": 1.6151800880685354,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": 0.9998922960752396,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.017911997580976724,
+     "error_rel": -0.0038467013753139567,
+     "f_id_hz": 3.633141309972262,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.999159907187311,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40614,
+    1.61518,
+    3.63314
+   ],
+   "temperatura_c": 20.0,
+   "temperatura_pt100_c": 19.8988
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia, ruido ×10",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 10.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": null,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": null,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": null,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [],
+   "frecuencias_modelo_hz": [
+    0.405241,
+    1.620965,
+    3.647171,
+    6.48386,
+    10.131032,
+    14.588689
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "S0-ruido-x10",
+   "semilla": 12673253119969029837,
+   "ssi": [
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": null,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": null,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.014395000933184948,
+     "error_rel": 0.001152645865931608,
+     "f_id_hz": 3.6513747836857373,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.9930486513122327,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    3.65137
+   ],
+   "temperatura_c": 20.0,
+   "temperatura_pt100_c": 20.0829
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia, ruido ×30",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 30.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": null,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": null,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": null,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [],
+   "frecuencias_modelo_hz": [
+    0.405241,
+    1.620965,
+    3.647171,
+    6.48386,
+    10.131032,
+    14.588689
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "S0-ruido-x30",
+   "semilla": 10440175478503908162,
+   "ssi": [
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": null,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": null,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": null,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [],
+   "temperatura_c": 20.0,
+   "temperatura_pt100_c": 20.0863
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 90
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 30,
+     "SD-V1-Q1": 30,
+     "SD-V1-Q3": 30
+    }
+   },
+   "descripcion": "Referencia, registro de 300 s",
+   "duracion_s": 300,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.008001026542937177,
+     "f_id_hz": 0.4084835354313956,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": 0.9996358193862187,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.007734737811368362,
+     "f_id_hz": 1.60842708144167,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": 0.9976319319551208,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.005946927630905966,
+     "f_id_hz": 3.6688603485641784,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.993388854600467,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40848,
+    1.60843,
+    1.65928,
+    3.66886
+   ],
+   "frecuencias_modelo_hz": [
+    0.405241,
+    1.620965,
+    3.647171,
+    6.48386,
+    10.131032,
+    14.588689
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "S0-dur-300",
+   "semilla": 4318859407993806933,
+   "ssi": [
+    {
+     "amortiguamiento": 0.023003549803112498,
+     "error_rel": -0.002902485669653486,
+     "f_id_hz": 0.404064983168117,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": 0.9994263943917858,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.015388657361120153,
+     "error_rel": 0.0048777846200697295,
+     "f_id_hz": 1.6288715365859225,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": 0.999581200052049,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.011377345973262228,
+     "error_rel": 0.000759518706398877,
+     "f_id_hz": 3.649940981754506,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.9968451233401413,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40406,
+    1.62887,
+    3.64994
+   ],
+   "temperatura_c": 20.0,
+   "temperatura_pt100_c": 19.9462
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 180
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 60,
+     "SD-V1-Q1": 60,
+     "SD-V1-Q3": 60
+    }
+   },
+   "descripcion": "Referencia, registro de 600 s",
+   "duracion_s": 600,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.004088438634317317,
+     "f_id_hz": 0.4035843861775339,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": 0.9987103734678048,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.01700796112302266,
+     "f_id_hz": 1.6485341259493582,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": 0.9972656153245119,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.003399975934938896,
+     "f_id_hz": 3.6595711804874402,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.9991975873740875,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40358,
+    1.64853,
+    3.65957,
+    3.88458
+   ],
+   "frecuencias_modelo_hz": [
+    0.405241,
+    1.620965,
+    3.647171,
+    6.48386,
+    10.131032,
+    14.588689
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "S0-dur-600",
+   "semilla": 8778311052395505078,
+   "ssi": [
+    {
+     "amortiguamiento": 0.012439594941900365,
+     "error_rel": -0.0031038696931251584,
+     "f_id_hz": 0.40398337406681556,
+     "f_ref_hz": 0.40524118991459745,
+     "mac": 0.9988012077982095,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.013143171669942133,
+     "error_rel": 0.0010418400940485142,
+     "f_id_hz": 1.6226536054603768,
+     "f_ref_hz": 1.6209648193205666,
+     "mac": 0.9998640636226112,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.016539695865226814,
+     "error_rel": 0.003411172389525278,
+     "f_id_hz": 3.659612015870648,
+     "f_ref_hz": 3.6471708872402138,
+     "mac": 0.9970260337349882,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40398,
+    1.62265,
+    3.65961
+   ],
+   "temperatura_c": 20.0,
+   "temperatura_pt100_c": 19.994
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.011143647657153392,
+     "f_id_hz": 0.40098973204642396,
+     "f_ref_hz": 0.40550857674765356,
+     "mac": 0.9993020435948927,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.00080979257000308,
+     "f_id_hz": 1.6207207606450778,
+     "f_ref_hz": 1.6220342719467906,
+     "mac": 0.9996645267541037,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0015351450917156506,
+     "f_id_hz": 3.6439745817221403,
+     "f_ref_hz": 3.6495772122663883,
+     "mac": 0.9998655009925523,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40099,
+    1.62072,
+    3.64397
+   ],
+   "frecuencias_modelo_hz": [
+    0.405509,
+    1.622034,
+    3.649577,
+    6.488138,
+    10.137716,
+    14.598315
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-00",
+   "semilla": 15567589599857124292,
+   "ssi": [
+    {
+     "amortiguamiento": 0.01886019172955042,
+     "error_rel": -0.0059196888855755705,
+     "f_id_hz": 0.4031080921328749,
+     "f_ref_hz": 0.40550857674765356,
+     "mac": 0.9993376003064048,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01360366496831321,
+     "error_rel": -0.0013769455612053353,
+     "f_id_hz": 1.6198008190559106,
+     "f_ref_hz": 1.6220342719467906,
+     "mac": 0.9999317756513785,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.01446519851762496,
+     "error_rel": -0.00120486388293283,
+     "f_id_hz": 3.645179968495354,
+     "f_ref_hz": 3.6495772122663883,
+     "mac": 0.9986140443372343,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40311,
+    1.6198,
+    3.64518
+   ],
+   "temperatura_c": 19.56,
+   "temperatura_pt100_c": 19.4366
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.003658330358833381,
+     "f_id_hz": 0.40964768247169336,
+     "f_ref_hz": 0.408154518405914,
+     "mac": 0.9999250507131322,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.006088203173362281,
+     "f_id_hz": 1.6425578633936668,
+     "f_ref_hz": 1.6326181523774734,
+     "mac": 0.9978738654007411,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.001611000159101456,
+     "f_id_hz": 3.6793088068514774,
+     "f_ref_hz": 3.673390973408874,
+     "mac": 0.9991439466210195,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40965,
+    1.64256,
+    3.67931
+   ],
+   "frecuencias_modelo_hz": [
+    0.408155,
+    1.632618,
+    3.673391,
+    6.530473,
+    10.203866,
+    14.69357
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-01",
+   "semilla": 15035497303601562967,
+   "ssi": [
+    {
+     "amortiguamiento": 0.014575823098150907,
+     "error_rel": -0.0004524996397805533,
+     "f_id_hz": 0.4079698286333605,
+     "f_ref_hz": 0.408154518405914,
+     "mac": 0.997069984162096,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01478267777485972,
+     "error_rel": -0.000258460434524724,
+     "f_id_hz": 1.632196185180397,
+     "f_ref_hz": 1.6326181523774734,
+     "mac": 0.9999516710472198,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.015490007880934825,
+     "error_rel": -0.0005399173280975383,
+     "f_id_hz": 3.6714076459694533,
+     "f_ref_hz": 3.673390973408874,
+     "mac": 0.998621849371773,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40797,
+    1.6322,
+    3.67141
+   ],
+   "temperatura_c": 15.19,
+   "temperatura_pt100_c": 15.0457
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0052700860664979254,
+     "f_id_hz": 0.40699890926857457,
+     "f_ref_hz": 0.4091551923467967,
+     "mac": 0.9984907225074051,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.006803643494820674,
+     "f_id_hz": 1.6254856683551568,
+     "f_ref_hz": 1.636620651806308,
+     "mac": 0.9997286958347292,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.006615273173818847,
+     "f_id_hz": 3.6580364987907465,
+     "f_ref_hz": 3.6823965579559554,
+     "mac": 0.999818159602711,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.407,
+    1.62549,
+    3.65804
+   ],
+   "frecuencias_modelo_hz": [
+    0.409155,
+    1.636621,
+    3.682397,
+    6.546483,
+    10.228881,
+    14.729592
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-02",
+   "semilla": 1173659299805590981,
+   "ssi": [
+    {
+     "amortiguamiento": 0.01832194437853189,
+     "error_rel": -0.0005977253375223636,
+     "f_id_hz": 0.4089106299213522,
+     "f_ref_hz": 0.4091551923467967,
+     "mac": 0.999091583014493,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.013289181743980149,
+     "error_rel": 0.002251822578252275,
+     "f_id_hz": 1.6403060311420794,
+     "f_ref_hz": 1.636620651806308,
+     "mac": 0.9998594884851029,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.015121081084330825,
+     "error_rel": -0.0031625837160065293,
+     "f_id_hz": 3.6707506705658854,
+     "f_ref_hz": 3.6823965579559554,
+     "mac": 0.9989077369159108,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40891,
+    1.64031,
+    3.67075
+   ],
+   "temperatura_c": 13.53,
+   "temperatura_pt100_c": 13.4953
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0034161202309185837,
+     "f_id_hz": 0.3987909849011177,
+     "f_ref_hz": 0.4001579726470406,
+     "mac": 0.9997844650437946,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0035815998558059543,
+     "f_id_hz": 1.594899109416809,
+     "f_ref_hz": 1.600631932515505,
+     "mac": 0.999411065782043,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0031831057236654924,
+     "f_id_hz": 3.612885678806568,
+     "f_ref_hz": 3.6014219719144327,
+     "mac": 0.9995994829887389,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.39879,
+    1.5949,
+    3.61289
+   ],
+   "frecuencias_modelo_hz": [
+    0.400158,
+    1.600632,
+    3.601422,
+    6.402528,
+    10.003952,
+    14.405694
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-03",
+   "semilla": 1664138318374633698,
+   "ssi": [
+    {
+     "amortiguamiento": 0.015552140743731287,
+     "error_rel": 0.0001379455409624643,
+     "f_id_hz": 0.40021317265504786,
+     "f_ref_hz": 0.4001579726470406,
+     "mac": 0.9983068110290209,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.015560912393461317,
+     "error_rel": -0.0010540035636908216,
+     "f_id_hz": 1.5989448607544763,
+     "f_ref_hz": 1.600631932515505,
+     "mac": 0.9999780920478796,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.012865444241493799,
+     "error_rel": -0.00011227398773905672,
+     "f_id_hz": 3.601017625908115,
+     "f_ref_hz": 3.6014219719144327,
+     "mac": 0.9975205822735282,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40021,
+    1.59894,
+    3.60102
+   ],
+   "temperatura_c": 28.31,
+   "temperatura_pt100_c": 28.2099
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0036830113063020995,
+     "f_id_hz": 0.4071179475329286,
+     "f_ref_hz": 0.40562402964563593,
+     "mac": 0.9998990242845616,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.006532692418921021,
+     "f_id_hz": 1.611896622960735,
+     "f_ref_hz": 1.6224958895581822,
+     "mac": 0.9997925296244562,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0008671873474653234,
+     "f_id_hz": 3.6474500607152827,
+     "f_ref_hz": 3.650615828572277,
+     "mac": 0.999655334596387,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40712,
+    1.6119,
+    3.64745
+   ],
+   "frecuencias_modelo_hz": [
+    0.405624,
+    1.622496,
+    3.650616,
+    6.489984,
+    10.140601,
+    14.602469
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-04",
+   "semilla": 14799842676204573099,
+   "ssi": [
+    {
+     "amortiguamiento": 0.012463392452285983,
+     "error_rel": -0.0008330176207711122,
+     "f_id_hz": 0.40528613768153293,
+     "f_ref_hz": 0.40562402964563593,
+     "mac": 0.9986086440071261,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.014700546306554622,
+     "error_rel": 0.0017355887175068473,
+     "f_id_hz": 1.6253118751183007,
+     "f_ref_hz": 1.6224958895581822,
+     "mac": 0.9999481482587846,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.014873105079824634,
+     "error_rel": -0.0011330662838539428,
+     "f_id_hz": 3.6464794388616184,
+     "f_ref_hz": 3.650615828572277,
+     "mac": 0.9988733720266777,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40529,
+    1.62531,
+    3.64648
+   ],
+   "temperatura_c": 19.37,
+   "temperatura_pt100_c": 19.302
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0012644854222639758,
+     "f_id_hz": 0.4050530427831772,
+     "f_ref_hz": 0.4045415059462075,
+     "mac": 0.9992703245638117,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.005520221989336806,
+     "f_id_hz": 1.6270988662106958,
+     "f_ref_hz": 1.6181662294087116,
+     "mac": 0.9991805468045781,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.002283740245409903,
+     "f_id_hz": 3.6325592667857047,
+     "f_ref_hz": 3.640874077444835,
+     "mac": 0.9999411395311038,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40505,
+    1.6271,
+    3.63256
+   ],
+   "frecuencias_modelo_hz": [
+    0.404542,
+    1.618166,
+    3.640874,
+    6.472665,
+    10.113541,
+    14.563502
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-05",
+   "semilla": 4155710735258019921,
+   "ssi": [
+    {
+     "amortiguamiento": 0.015441071660236727,
+     "error_rel": 0.0016806220068720156,
+     "f_id_hz": 0.40522138730379387,
+     "f_ref_hz": 0.4045415059462075,
+     "mac": 0.9991423881317508,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.014416124289315008,
+     "error_rel": 0.00011410754736173773,
+     "f_id_hz": 1.618350874388373,
+     "f_ref_hz": 1.6181662294087116,
+     "mac": 0.9999681722270954,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.015113718691257235,
+     "error_rel": -0.0010004580699201305,
+     "f_id_hz": 3.6372315355924925,
+     "f_ref_hz": 3.640874077444835,
+     "mac": 0.9975552162179122,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40522,
+    1.61835,
+    3.63723
+   ],
+   "temperatura_c": 21.15,
+   "temperatura_pt100_c": 21.0324
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.006101734697954426,
+     "f_id_hz": 0.4075313256085071,
+     "f_ref_hz": 0.4100332396542199,
+     "mac": 0.9997975584091877,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0026562653097803703,
+     "f_id_hz": 1.6357762100091298,
+     "f_ref_hz": 1.6401328379700613,
+     "mac": 0.9986001047856995,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.007011611562705244,
+     "f_id_hz": 3.7161739196565935,
+     "f_ref_hz": 3.6902989766818517,
+     "mac": 0.9998566955777635,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40753,
+    1.63578,
+    3.71617
+   ],
+   "frecuencias_modelo_hz": [
+    0.410033,
+    1.640133,
+    3.690299,
+    6.560532,
+    10.250832,
+    14.761202
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-06",
+   "semilla": 17542970072694608933,
+   "ssi": [
+    {
+     "amortiguamiento": 0.01754345240105799,
+     "error_rel": -0.00291942834436526,
+     "f_id_hz": 0.40883617699224145,
+     "f_ref_hz": 0.4100332396542199,
+     "mac": 0.9987512074297422,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.013845368811844951,
+     "error_rel": 0.0009931933937501651,
+     "f_id_hz": 1.6417618070696058,
+     "f_ref_hz": 1.6401328379700613,
+     "mac": 0.9999254068447878,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.015581510414643344,
+     "error_rel": 0.0007383397327256796,
+     "f_id_hz": 3.693023671041973,
+     "f_ref_hz": 3.6902989766818517,
+     "mac": 0.9996890380412866,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40884,
+    1.64176,
+    3.69302
+   ],
+   "temperatura_c": 12.07,
+   "temperatura_pt100_c": 11.8704
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.00045333716953518927,
+     "f_id_hz": 0.401027331176974,
+     "f_ref_hz": 0.4012092142265429,
+     "mac": 0.9998650130526272,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.00365069878666077,
+     "f_id_hz": 1.5989782518583417,
+     "f_ref_hz": 1.6048370284508957,
+     "mac": 0.9989897404228345,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0016739854161857838,
+     "f_id_hz": 3.616927936989184,
+     "f_ref_hz": 3.610883370886772,
+     "mac": 0.999816604370299,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40103,
+    1.59898,
+    3.61693
+   ],
+   "frecuencias_modelo_hz": [
+    0.401209,
+    1.604837,
+    3.610883,
+    6.419349,
+    10.030233,
+    14.443539
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-07",
+   "semilla": 1486759930240932271,
+   "ssi": [
+    {
+     "amortiguamiento": 0.019763128335929837,
+     "error_rel": 0.0005960699052474936,
+     "f_id_hz": 0.4014483629648513,
+     "f_ref_hz": 0.4012092142265429,
+     "mac": 0.9977970195592266,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.016982924185417074,
+     "error_rel": -0.0006376960967812161,
+     "f_id_hz": 1.6038136301418826,
+     "f_ref_hz": 1.6048370284508957,
+     "mac": 0.9998547324465874,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.012864410392661372,
+     "error_rel": 0.0005881368075728796,
+     "f_id_hz": 3.613007064305043,
+     "f_ref_hz": 3.610883370886772,
+     "mac": 0.9984846521775488,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40145,
+    1.60381,
+    3.61301
+   ],
+   "temperatura_c": 26.6,
+   "temperatura_pt100_c": 26.6403
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.007735634032139713,
+     "f_id_hz": 0.40672486059565766,
+     "f_ref_hz": 0.40360273752380377,
+     "mac": 0.9990941104482358,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.010960335510068695,
+     "f_id_hz": 1.5967164584033668,
+     "f_ref_hz": 1.6144109440007417,
+     "mac": 0.9996429045610401,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.005297949726542173,
+     "f_id_hz": 3.65166913097191,
+     "f_ref_hz": 3.6324247273807977,
+     "mac": 0.9999293179066953,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40672,
+    1.59672,
+    3.65167
+   ],
+   "frecuencias_modelo_hz": [
+    0.403603,
+    1.614411,
+    3.632425,
+    6.457644,
+    10.09007,
+    14.529705
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-08",
+   "semilla": 13953867903607025094,
+   "ssi": [
+    {
+     "amortiguamiento": 0.016966424807251492,
+     "error_rel": 0.0023341450280776033,
+     "f_id_hz": 0.40454480484691346,
+     "f_ref_hz": 0.40360273752380377,
+     "mac": 0.9985167560975432,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01594676520214503,
+     "error_rel": -4.987160007994959e-05,
+     "f_id_hz": 1.6143304307437778,
+     "f_ref_hz": 1.6144109440007417,
+     "mac": 0.9997967538757985,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.014261570011677948,
+     "error_rel": 0.00012864205949598674,
+     "f_id_hz": 3.632892009978692,
+     "f_ref_hz": 3.6324247273807977,
+     "mac": 0.9976011993843403,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40454,
+    1.61433,
+    3.63289
+   ],
+   "temperatura_c": 22.69,
+   "temperatura_pt100_c": 22.5054
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.00033260636360511774,
+     "f_id_hz": 0.404432354799627,
+     "f_ref_hz": 0.40429788275103196,
+     "mac": 0.9991906109288857,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -7.548850381490586e-06,
+     "f_id_hz": 1.6171794709097218,
+     "f_ref_hz": 1.6171916788477436,
+     "mac": 0.9997807907733681,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.003114163834137898,
+     "f_id_hz": 3.627349881898479,
+     "f_ref_hz": 3.6386813317056292,
+     "mac": 0.9996965561835431,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40443,
+    1.61718,
+    3.62735
+   ],
+   "frecuencias_modelo_hz": [
+    0.404298,
+    1.617192,
+    3.638681,
+    6.468767,
+    10.10745,
+    14.554731
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-09",
+   "semilla": 12684028460909903252,
+   "ssi": [
+    {
+     "amortiguamiento": 0.01673346961641977,
+     "error_rel": -0.0009971174390891483,
+     "f_id_hz": 0.4038947502815541,
+     "f_ref_hz": 0.40429788275103196,
+     "mac": 0.9981626348206817,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01608051001229251,
+     "error_rel": -0.0014746501605996632,
+     "f_id_hz": 1.6148068868788104,
+     "f_ref_hz": 1.6171916788477436,
+     "mac": 0.9999504577908329,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.016618730240669607,
+     "error_rel": 0.0013445185949709805,
+     "f_id_hz": 3.6435736064172812,
+     "f_ref_hz": 3.6386813317056292,
+     "mac": 0.9981286754122902,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40389,
+    1.61481,
+    3.64357
+   ],
+   "temperatura_c": 21.55,
+   "temperatura_pt100_c": 21.4774
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.004760063767478574,
+     "f_id_hz": 0.4065099944486881,
+     "f_ref_hz": 0.40458414810440013,
+     "mac": 0.9999544912522724,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.00045490269642783763,
+     "f_id_hz": 1.6190729069531957,
+     "f_ref_hz": 1.6183367212149868,
+     "mac": 0.9997911522755594,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.007053241974618634,
+     "f_id_hz": 3.6669403462372254,
+     "f_ref_hz": 3.6412576747651695,
+     "mac": 0.9998620623163306,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40651,
+    1.61907,
+    3.66694
+   ],
+   "frecuencias_modelo_hz": [
+    0.404584,
+    1.618337,
+    3.641258,
+    6.473347,
+    10.114606,
+    14.565036
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-10",
+   "semilla": 10655109860935713297,
+   "ssi": [
+    {
+     "amortiguamiento": 0.01285155887437759,
+     "error_rel": 0.0006597129298852584,
+     "f_id_hz": 0.4048510574981312,
+     "f_ref_hz": 0.40458414810440013,
+     "mac": 0.99806132660141,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01782278701626423,
+     "error_rel": -0.002483924049838535,
+     "f_id_hz": 1.614316895712424,
+     "f_ref_hz": 1.6183367212149868,
+     "mac": 0.9983986080333772,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.01567434358557988,
+     "error_rel": 0.0005357082629059878,
+     "f_id_hz": 3.643208326588911,
+     "f_ref_hz": 3.6412576747651695,
+     "mac": 0.9988544689911365,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40485,
+    1.61432,
+    3.64321
+   ],
+   "temperatura_c": 21.08,
+   "temperatura_pt100_c": 20.9444
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia (campaña térmica)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0008356954265447686,
+     "f_id_hz": 0.40035830847114395,
+     "f_ref_hz": 0.4006931659173488,
+     "mac": 0.9998250484188985,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.00031299531024328315,
+     "f_id_hz": 1.6022710694102076,
+     "f_ref_hz": 1.6027727297580077,
+     "mac": 0.9998869275507669,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.002069943229933895,
+     "f_id_hz": 3.613703478302088,
+     "f_ref_hz": 3.6062387687771325,
+     "mac": 0.9999166576292635,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40036,
+    1.60227,
+    3.6137
+   ],
+   "frecuencias_modelo_hz": [
+    0.400693,
+    1.602773,
+    3.606239,
+    6.411092,
+    10.017332,
+    14.424961
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "BASE-11",
+   "semilla": 13774331613350691658,
+   "ssi": [
+    {
+     "amortiguamiento": 0.011645765971802845,
+     "error_rel": -0.0007884300584964763,
+     "f_id_hz": 0.40037724738110547,
+     "f_ref_hz": 0.4006931659173488,
+     "mac": 0.9966600849127022,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01630822720797844,
+     "error_rel": -0.0009788328686494508,
+     "f_id_hz": 1.6012038831291455,
+     "f_ref_hz": 1.6027727297580077,
+     "mac": 0.9998858904563324,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.013486462911350293,
+     "error_rel": 0.0013952103985359393,
+     "f_id_hz": 3.6112702306069338,
+     "f_ref_hz": 3.6062387687771325,
+     "mac": 0.9981848974027784,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40038,
+    1.6012,
+    3.61127
+   ],
+   "temperatura_c": 27.44,
+   "temperatura_pt100_c": 27.4199
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia de control (no usada en el ajuste)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.003718058081161268,
+     "f_id_hz": 0.40027172983688575,
+     "f_ref_hz": 0.398789009138779,
+     "mac": 0.9993874812178104,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0011450167382268499,
+     "f_id_hz": 1.596982658909593,
+     "f_ref_hz": 1.595156178385256,
+     "mac": 0.9993942637974874,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.003818460950263652,
+     "f_id_hz": 3.6028063808051853,
+     "f_ref_hz": 3.58910153674061,
+     "mac": 0.9993226661221687,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40027,
+    1.59698,
+    3.60281
+   ],
+   "frecuencias_modelo_hz": [
+    0.398789,
+    1.595156,
+    3.589102,
+    6.380625,
+    9.969728,
+    14.356412
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "CTRL-0",
+   "semilla": 11871375062263047182,
+   "ssi": [
+    {
+     "amortiguamiento": 0.014185390039497883,
+     "error_rel": 0.001380154472103318,
+     "f_id_hz": 0.39933939957316755,
+     "f_ref_hz": 0.398789009138779,
+     "mac": 0.9964505989764327,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.014978245036422701,
+     "error_rel": 9.591948664368451e-05,
+     "f_id_hz": 1.5953091849470031,
+     "f_ref_hz": 1.595156178385256,
+     "mac": 0.999887938967918,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.014027442330696081,
+     "error_rel": 0.0004395673250721706,
+     "f_id_hz": 3.5906791885025275,
+     "f_ref_hz": 3.58910153674061,
+     "mac": 0.9978575351980772,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.39934,
+    1.59531,
+    3.59068
+   ],
+   "temperatura_c": 30.53,
+   "temperatura_pt100_c": 30.4607
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia de control (no usada en el ajuste)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.001285151202895215,
+     "f_id_hz": 0.4064126901098599,
+     "f_ref_hz": 0.40589105872749187,
+     "mac": 0.9991626789896972,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0005840878951375731,
+     "f_id_hz": 1.6245126467747177,
+     "f_ref_hz": 1.6235643424952892,
+     "mac": 0.9995211354874403,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0029314295279460026,
+     "f_id_hz": 3.6637284743856413,
+     "f_ref_hz": 3.6530199039729605,
+     "mac": 0.9997290877824073,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40641,
+    1.62451,
+    3.66373
+   ],
+   "frecuencias_modelo_hz": [
+    0.405891,
+    1.623564,
+    3.65302,
+    6.494258,
+    10.147279,
+    14.612085
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "CTRL-1",
+   "semilla": 16043025887386059459,
+   "ssi": [
+    {
+     "amortiguamiento": 0.016402739744125136,
+     "error_rel": -0.000492631888380801,
+     "f_id_hz": 0.40569110384875406,
+     "f_ref_hz": 0.40589105872749187,
+     "mac": 0.9981349006078112,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.013039748333946371,
+     "error_rel": 0.0001200389285805381,
+     "f_id_hz": 1.623759233419444,
+     "f_ref_hz": 1.6235643424952892,
+     "mac": 0.999950240979631,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.0151228599733649,
+     "error_rel": 0.00019861947399312514,
+     "f_id_hz": 3.653745464864774,
+     "f_ref_hz": 3.6530199039729605,
+     "mac": 0.9968647540301669,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.40569,
+    1.62376,
+    3.65375
+   ],
+   "temperatura_c": 18.93,
+   "temperatura_pt100_c": 18.9476
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Referencia de control (no usada en el ajuste)",
+   "duracion_s": 1800,
+   "escenario": "S0",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0019611831803695084,
+     "f_id_hz": 0.4002760995924831,
+     "f_ref_hz": 0.39949262138274555,
+     "mac": 0.9997437606823394,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0035274863780874618,
+     "f_id_hz": 1.5923335882943395,
+     "f_ref_hz": 1.597970407138106,
+     "mac": 0.9999196567805063,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.001170873706414835,
+     "f_id_hz": 3.5912237111173937,
+     "f_ref_hz": 3.5954335096770373,
+     "mac": 0.9998376549985746,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.40028,
+    1.59233,
+    3.59122
+   ],
+   "frecuencias_modelo_hz": [
+    0.399493,
+    1.59797,
+    3.595434,
+    6.391882,
+    9.987317,
+    14.38174
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "CTRL-2",
+   "semilla": 1370062468102070681,
+   "ssi": [
+    {
+     "amortiguamiento": 0.01590061940783959,
+     "error_rel": -0.0014051539299091062,
+     "f_id_hz": 0.3989312727558399,
+     "f_ref_hz": 0.39949262138274555,
+     "mac": 0.9973719997763502,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01639607769991214,
+     "error_rel": -0.0011845775972536587,
+     "f_id_hz": 1.596077487192736,
+     "f_ref_hz": 1.597970407138106,
+     "mac": 0.9999909806693452,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.016396953207160593,
+     "error_rel": 0.0005889702743956915,
+     "f_id_hz": 3.5975511131378033,
+     "f_ref_hz": 3.5954335096770373,
+     "mac": 0.9982180691845599,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.39893,
+    1.59608,
+    3.59755
+   ],
+   "temperatura_c": 29.39,
+   "temperatura_pt100_c": 29.2662
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Rigidez a flexión −5 % en todo el vano",
+   "duracion_s": 1800,
+   "escenario": "D1",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.003326861806109565,
+     "f_id_hz": 0.3914633755729223,
+     "f_ref_hz": 0.39277006730843383,
+     "mac": 0.9989402433443227,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0037390020192804804,
+     "f_id_hz": 1.576954648524956,
+     "f_ref_hz": 1.5710803758272858,
+     "mac": 0.9979228217758518,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.007371449935064635,
+     "f_id_hz": 3.560988444702062,
+     "f_ref_hz": 3.5349308787057683,
+     "mac": 0.9997732906580913,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.39146,
+    1.57695,
+    3.56099
+   ],
+   "frecuencias_modelo_hz": [
+    0.39277,
+    1.57108,
+    3.534931,
+    6.284322,
+    9.819254,
+    14.139729
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "D1",
+   "semilla": 7017201815404025944,
+   "ssi": [
+    {
+     "amortiguamiento": 0.013112866359271173,
+     "error_rel": 0.00024528665152538025,
+     "f_id_hz": 0.3928664085630633,
+     "f_ref_hz": 0.39277006730843383,
+     "mac": 0.9971256997281667,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01422523992337741,
+     "error_rel": 0.0010911957039525034,
+     "f_id_hz": 1.5727947319839526,
+     "f_ref_hz": 1.5710803758272858,
+     "mac": 0.9998704508858203,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.014229326744702703,
+     "error_rel": 0.001717178564022873,
+     "f_id_hz": 3.5410009862359844,
+     "f_ref_hz": 3.5349308787057683,
+     "mac": 0.9964929170380682,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.39287,
+    1.57279,
+    3.541
+   ],
+   "temperatura_c": 23.72,
+   "temperatura_pt100_c": 23.9414
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Rigidez a flexión −10 % en todo el vano",
+   "duracion_s": 1800,
+   "escenario": "D2",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.006402263541767805,
+     "f_id_hz": 0.3752963007603469,
+     "f_ref_hz": 0.37771452871674616,
+     "mac": 0.9995149061523535,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.0025289256525011937,
+     "f_id_hz": 1.514679181875315,
+     "f_ref_hz": 1.510858333478486,
+     "mac": 0.9997371116285702,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0005129348722155716,
+     "f_id_hz": 3.397687623878086,
+     "f_ref_hz": 3.3994313107430676,
+     "mac": 0.9997422390298719,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.3753,
+    1.51468,
+    3.39769
+   ],
+   "frecuencias_modelo_hz": [
+    0.377715,
+    1.510858,
+    3.399431,
+    6.043434,
+    9.442866,
+    13.597731
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "D2",
+   "semilla": 10349689287366397117,
+   "ssi": [
+    {
+     "amortiguamiento": 0.016325480086263736,
+     "error_rel": 0.001224395632483044,
+     "f_id_hz": 0.37817700073603233,
+     "f_ref_hz": 0.37771452871674616,
+     "mac": 0.9953130268869691,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.016656302084007757,
+     "error_rel": -0.00028206677975652414,
+     "f_id_hz": 1.5104321705336934,
+     "f_ref_hz": 1.510858333478486,
+     "mac": 0.9999671189014155,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.014431965017261562,
+     "error_rel": -0.0006936898480040685,
+     "f_id_hz": 3.397073159753818,
+     "f_ref_hz": 3.3994313107430676,
+     "mac": 0.9959977887135433,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.37818,
+    1.51043,
+    3.39707
+   ],
+   "temperatura_c": 31.57,
+   "temperatura_pt100_c": 31.6323
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Rigidez −40 % en el 10 % central del vano (0,45L–0,55L)",
+   "duracion_s": 1800,
+   "escenario": "D3",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.000958572610737827,
+     "f_id_hz": 0.38384934447112956,
+     "f_ref_hz": 0.38348174936946616,
+     "mac": 0.9999504503622417,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0022326644428485314,
+     "f_id_hz": 1.6252104166376247,
+     "f_ref_hz": 1.6288470856085002,
+     "mac": 0.9998152207663039,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.0029369314965964244,
+     "f_id_hz": 3.474191977265915,
+     "f_ref_hz": 3.4844254962534054,
+     "mac": 0.9994625065876604,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.38385,
+    1.62521,
+    3.47419
+   ],
+   "frecuencias_modelo_hz": [
+    0.383482,
+    1.628847,
+    3.484425,
+    6.476579,
+    9.779778,
+    14.450301
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "D3",
+   "semilla": 18120901643810262962,
+   "ssi": [
+    {
+     "amortiguamiento": 0.013587119213399397,
+     "error_rel": -0.002205985170871108,
+     "f_id_hz": 0.3826357943170574,
+     "f_ref_hz": 0.38348174936946616,
+     "mac": 0.992366548582248,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01764298433682738,
+     "error_rel": -0.0026583867192950706,
+     "f_id_hz": 1.624516980148356,
+     "f_ref_hz": 1.6288470856085002,
+     "mac": 0.9999517596115158,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.013256756220131172,
+     "error_rel": 0.001024911123806317,
+     "f_id_hz": 3.48799672270459,
+     "f_ref_hz": 3.4844254962534054,
+     "mac": 0.9917491034099316,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.38264,
+    1.62452,
+    3.488
+   ],
+   "temperatura_c": 15.3,
+   "temperatura_pt100_c": 15.0458
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Rigidez −40 % cerca del apoyo (0,05L–0,15L)",
+   "duracion_s": 1800,
+   "escenario": "D4",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.003221796142055543,
+     "f_id_hz": 0.3993359083109364,
+     "f_ref_hz": 0.39805346120529334,
+     "mac": 0.998095250915567,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.009316958501705311,
+     "f_id_hz": 1.580408471189476,
+     "f_ref_hz": 1.5658197931554974,
+     "mac": 0.9995836839432749,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.00025491056863310936,
+     "f_id_hz": 3.4657903992548706,
+     "f_ref_hz": 3.4649071578010147,
+     "mac": 0.9998706935738572,
+     "modo_ref": 3
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": null,
+     "f_id_hz": null,
+     "f_ref_hz": 6.12021873447826,
+     "mac": null,
+     "modo_ref": 4
+    }
+   ],
+   "fdd_picos_hz": [
+    0.39934,
+    1.58041,
+    3.46579
+   ],
+   "frecuencias_modelo_hz": [
+    0.398053,
+    1.56582,
+    3.464907,
+    6.120219,
+    9.604759,
+    13.948426
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "registro": "D4",
+   "semilla": 4568300639127886919,
+   "ssi": [
+    {
+     "amortiguamiento": 0.013172333531455908,
+     "error_rel": -0.001323329683946318,
+     "f_id_hz": 0.3975267052442828,
+     "f_ref_hz": 0.39805346120529334,
+     "mac": 0.9958809992127061,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.01622721919710024,
+     "error_rel": -0.002151128066389551,
+     "f_id_hz": 1.5624515142515323,
+     "f_ref_hz": 1.5658197931554974,
+     "mac": 0.9995577104447109,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.013146604607609325,
+     "error_rel": -0.0010622215730632333,
+     "f_id_hz": 3.461226658669337,
+     "f_ref_hz": 3.4649071578010147,
+     "mac": 0.9961682084679717,
+     "modo_ref": 3
+    },
+    {
+     "amortiguamiento": 0.013726078994395307,
+     "error_rel": 0.0012042358059553926,
+     "f_id_hz": 6.127588921018598,
+     "f_ref_hz": 6.12021873447826,
+     "mac": 0.993117281712306,
+     "modo_ref": 4
+    }
+   ],
+   "ssi_polos_hz": [
+    0.39753,
+    1.56245,
+    3.46123,
+    6.12759
+   ],
+   "temperatura_c": 27.32,
+   "temperatura_pt100_c": 27.3535
+  },
+  {
+   "cadena": {
+    "huecos": 0,
+    "ingesta": {
+     "acciones": {
+      "guardado": 540
+     },
+     "avisos": [],
+     "rechazos": 0
+    },
+    "saturadas": 0,
+    "ventanas_por_estacion": {
+     "SD-V1-M": 180,
+     "SD-V1-Q1": 180,
+     "SD-V1-Q3": 180
+    }
+   },
+   "descripcion": "Apoyos con resorte de giro k = 2·EI/L (restricción parcial)",
+   "duracion_s": 1800,
+   "escenario": "B1",
+   "factor_ruido": 1.0,
+   "fdd": [
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.011299559675838188,
+     "f_id_hz": 0.5148467622783832,
+     "f_ref_hz": 0.5207307909254922,
+     "mac": 0.9999392828850522,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": -0.003303897382288769,
+     "f_id_hz": 1.7338701353599077,
+     "f_ref_hz": 1.7396176535717267,
+     "mac": 0.9999542243829481,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": null,
+     "error_rel": 0.003779335508177987,
+     "f_id_hz": 3.761671360360826,
+     "f_ref_hz": 3.747508269291502,
+     "mac": 0.999495654954058,
+     "modo_ref": 3
+    }
+   ],
+   "fdd_picos_hz": [
+    0.51485,
+    1.73387,
+    3.76167
+   ],
+   "frecuencias_modelo_hz": [
+    0.520731,
+    1.739618,
+    3.747508,
+    6.551198,
+    10.152986,
+    14.553695
+   ],
+   "modos_observables": [
+    1,
+    2,
+    3
+   ],
+   "registro": "B1",
+   "semilla": 11777568434761085478,
+   "ssi": [
+    {
+     "amortiguamiento": 0.017158534458308825,
+     "error_rel": -0.004174618001914677,
+     "f_id_hz": 0.5185569387915434,
+     "f_ref_hz": 0.5207307909254922,
+     "mac": 0.9985850940091796,
+     "modo_ref": 1
+    },
+    {
+     "amortiguamiento": 0.014641403267721616,
+     "error_rel": -0.0012681187808139002,
+     "f_id_hz": 1.737411611753797,
+     "f_ref_hz": 1.7396176535717267,
+     "mac": 0.9996588432248759,
+     "modo_ref": 2
+    },
+    {
+     "amortiguamiento": 0.012943764413978875,
+     "error_rel": -0.0005766349915034559,
+     "f_id_hz": 3.74534732489248,
+     "f_ref_hz": 3.747508269291502,
+     "mac": 0.9987830280257952,
+     "modo_ref": 3
+    }
+   ],
+   "ssi_polos_hz": [
+    0.51856,
+    1.73741,
+    3.74535
+   ],
+   "temperatura_c": 28.73,
+   "temperatura_pt100_c": 28.4618
+  }
+ ]
+}
