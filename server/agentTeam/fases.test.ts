@@ -21,7 +21,7 @@ import { convertUnits } from './units.js';
 import { KnowledgeStore, effectiveLevel } from './knowledgeStore.js';
 import { WorkspaceToolRegistry } from './tools.js';
 import type { CommandRunner } from './domainTools.js';
-import { parseTscOutput } from './domainTools.js';
+import { parseTscOutput, planMuestreo } from './domainTools.js';
 import { readAgentModelConfig } from './modelConfig.js';
 
 const directories: string[] = [];
@@ -607,5 +607,52 @@ describe('nombre del modelo en Ollama', () => {
     expect((await new OllamaProvider({ model: 'llama3.2', fetcher }).status()).available).toBe(true);
     expect((await new OllamaProvider({ model: 'qwen2.5-coder:7b', fetcher }).status()).available).toBe(true);
     expect((await new OllamaProvider({ model: 'qwen2.5-coder:14b', fetcher }).status()).available).toBe(false);
+  });
+});
+
+describe('muestreo de señales', () => {
+  it('f1 = 10,0767 Hz: Nyquist > 20,153 Hz, FFT ≥ 25,80 Hz, recomendada ≈ 100,8 Hz', () => {
+    const r = planMuestreo(10.0767);
+    expect(r.minimaNyquistHz.valor).toBeCloseTo(20.1534, 3);
+    expect(r.minimaFftHz.valor).toBeCloseTo(25.7964, 3);
+    expect(r.recomendadaHz.valor).toBeCloseTo(100.767, 2);
+  });
+  it('elige la menor tasa del sensor que alcanza la recomendada, o dice que no hay', () => {
+    expect(planMuestreo(10, { tasasSensorHz: [4000, 125, 62.5, 250] }).tasaDelSensorHz).toBe(125);
+    expect(planMuestreo(1000, { tasasSensorHz: [125, 250] }).tasaDelSensorHz).toBeNull();
+  });
+  it('rechaza entradas sin sentido', () => {
+    expect(() => planMuestreo(0)).toThrow();
+    expect(() => planMuestreo(10, { factor: 1.5 })).toThrow();
+  });
+  it('está disponible para estructural y mecatrónica como cálculo', async () => {
+    const tools = new WorkspaceToolRegistry(process.cwd());
+    expect(tools.functionNamesForAgent('mechatronics_engineer')).toContain('signal_sampling_plan');
+    expect(tools.functionNamesForAgent('software_engineer')).not.toContain('signal_sampling_plan');
+    const e = await tools.execute('mechatronics_engineer', 'signal.sampling_plan', { maxFrequencyHz: 10.0767 });
+    expect(e.kind).toBe('computation');
+    expect(e.evidenceRefs[0]).toMatch(/^calc:\/\/sampling#sha256=/);
+  });
+});
+
+describe('evidencia previa: bibliotecas y término de búsqueda', () => {
+  it('si pregunta por una biblioteca, el de software recibe su entrada del lock', async () => {
+    const provider = guion(() => ({ content: 'Resumen: 2.2.2, BSD-3-Clause (workspace://server/bibliotecas.lock.json).' }));
+    const { runtime, orchestrator } = await montar(provider);
+    const t = await runtime.createTask(tarea('software_engineer', 'En server/bibliotecas.lock.json, ¿qué versión y qué licencia tiene la biblioteca "Adafruit SHT31 Library"?', { requiresEvidence: true }));
+    orchestrator.enqueue(t.id);
+    await orchestrator.waitForIdle();
+    const previas = runtime.listEvents({ taskId: t.id }).filter((e) => e.type === 'tool.requested' && e.payload.source === 'evidence_preflight');
+    expect(previas[0]?.payload).toMatchObject({ toolId: 'firmware.library_lookup', arguments: { name: 'Adafruit SHT31 Library' } });
+    expect(provider.llamadas[0].at(-1)?.content).toContain('2.2.2');
+  });
+
+  it('sin comillas ni identificador técnico, busca el nombre propio a mitad de frase', async () => {
+    const { runtime, orchestrator } = await montar(guion(() => ({ content: 'Hecho (workspace://x).' })));
+    const t = await runtime.createTask(tarea('software_engineer', 'Un usuario quiere usar otro modelo de Ollama sin cambiar el código.', { requiresEvidence: true }));
+    orchestrator.enqueue(t.id);
+    await orchestrator.waitForIdle();
+    const previa = runtime.listEvents({ taskId: t.id }).find((e) => e.type === 'tool.requested' && e.payload.source === 'evidence_preflight');
+    expect(previa?.payload.arguments).toEqual({ query: 'Ollama' });
   });
 });

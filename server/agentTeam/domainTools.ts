@@ -349,6 +349,39 @@ export function parseTscOutput(salida: string) {
   return errores;
 }
 
+// ── Muestreo de señales ─────────────────────────────────────────────────────
+
+/**
+ * Frecuencias de muestreo para una señal cuya componente de interés más alta es fmax.
+ * - Nyquist–Shannon: fs > 2·fmax es el mínimo TEÓRICO (con filtro anti-aliasing ideal).
+ * - 2,56·fmax: relación habitual de los analizadores FFT (deja margen a la caída del
+ *   filtro anti-aliasing real). Práctica de la industria, no norma.
+ * - 10·fmax: práctica habitual para registrar la forma de onda en el tiempo (picos y
+ *   RMS sin subestimar). Práctica, no norma.
+ */
+export function planMuestreo(fmaxHz: number, opciones: { factor?: number; tasasSensorHz?: number[] } = {}) {
+  if (!Number.isFinite(fmaxHz) || fmaxHz <= 0 || fmaxHz > 1e7) throw new DomainToolError('maxFrequencyHz debe ser un número positivo (Hz).');
+  const factor = opciones.factor ?? 10;
+  if (!Number.isFinite(factor) || factor <= 2 || factor > 100) throw new DomainToolError('recommendedFactor debe estar entre 2 (exclusivo) y 100.');
+  const redondear = (x: number) => Number(x.toPrecision(6));
+  const nyquist = redondear(2 * fmaxHz);
+  const fft = redondear(2.56 * fmaxHz);
+  const recomendada = redondear(factor * fmaxHz);
+  const tasas = (opciones.tasasSensorHz ?? []).filter((t) => Number.isFinite(t) && t > 0).sort((a, b) => a - b);
+  const tasaSensor = tasas.length ? (tasas.find((t) => t >= recomendada) ?? null) : undefined;
+  return {
+    entrada: { fmaxHz, factorRecomendado: factor },
+    minimaNyquistHz: { valor: nyquist, regla: 'fs > 2·fmax (Nyquist–Shannon). Mínimo teórico: exige un filtro anti-aliasing ideal; en la práctica no basta.' },
+    minimaFftHz: { valor: fft, regla: 'fs ≥ 2,56·fmax: relación habitual de analizadores FFT por la caída real del filtro anti-aliasing (práctica, no norma).' },
+    recomendadaHz: { valor: recomendada, regla: `fs ≈ ${factor}·fmax: práctica habitual para registrar la forma de onda en el tiempo (picos y RMS) en monitoreo estructural (práctica, no norma).` },
+    ...(tasaSensor !== undefined ? { tasaDelSensorHz: tasaSensor, nota: tasaSensor === null ? 'Ninguna tasa del sensor alcanza la recomendada.' : 'Menor tasa del sensor que alcanza la recomendada.' } : {}),
+    avisos: [
+      'fmax es la frecuencia más alta que interesa medir (p. ej. el modo más alto de interés), no solo el primer modo.',
+      'Configura el filtro anti-aliasing (paso bajo) del acelerómetro o del ADC por debajo de fs/2.',
+    ],
+  };
+}
+
 // ── Registro ─────────────────────────────────────────────────────────────────
 
 export function createDomainTools(root: string, runner: CommandRunner = defaultCommandRunner): DomainTool[] {
@@ -381,6 +414,39 @@ export function createDomainTools(root: string, runner: CommandRunner = defaultC
       } catch (error) {
         throw new DomainToolError(`${error instanceof Error ? error.message : error} Magnitudes: ${JSON.stringify(knownUnits()).slice(0, 1_500)}`);
       }
+    },
+  };
+
+  const muestreo: DomainTool = {
+    id: 'signal.sampling_plan',
+    allowedAgents: ['structural_engineer', 'mechatronics_engineer'],
+    schema: {
+      type: 'function',
+      function: {
+        name: 'signal_sampling_plan',
+        description: 'Frecuencia de muestreo para medir una señal: mínimo de Nyquist (> 2·fmax), mínimo práctico FFT (2,56·fmax) y recomendada para registro en el tiempo (≈10·fmax). Úsalo para elegir la tasa de un acelerómetro o ADC.',
+        parameters: {
+          type: 'object', required: ['maxFrequencyHz'], additionalProperties: false,
+          properties: {
+            maxFrequencyHz: { type: 'number', description: 'Frecuencia más alta de interés, en Hz (p. ej. la frecuencia natural calculada).' },
+            recommendedFactor: { type: 'number', description: 'Opcional: múltiplo de fmax para la tasa recomendada (por omisión 10).' },
+            sensorRatesHz: { type: 'array', description: 'Opcional: tasas de salida que admite el sensor, en Hz, para elegir la adecuada.' },
+          },
+        },
+      },
+    },
+    async execute(args) {
+      soloClaves(args, ['maxFrequencyHz', 'recommendedFactor', 'sensorRatesHz']);
+      const r = planMuestreo(Number(args.maxFrequencyHz), {
+        ...(args.recommendedFactor !== undefined ? { factor: Number(args.recommendedFactor) } : {}),
+        ...(Array.isArray(args.sensorRatesHz) ? { tasasSensorHz: args.sensorRatesHz.map(Number).slice(0, 40) } : {}),
+      });
+      const texto = JSON.stringify(r);
+      const ref = `calc://sampling#sha256=${sha(texto)}`;
+      return {
+        text: JSON.stringify({ ...r, evidenceRef: ref }), evidenceRefs: [ref], kind: 'computation',
+        summary: `Muestreo para fmax ${r.entrada.fmaxHz} Hz: Nyquist > ${r.minimaNyquistHz.valor} Hz, FFT ≥ ${r.minimaFftHz.valor} Hz, recomendada ≈ ${r.recomendadaHz.valor} Hz.`,
+      };
     },
   };
 
@@ -661,5 +727,5 @@ export function createDomainTools(root: string, runner: CommandRunner = defaultC
     },
   };
 
-  return [unidades, estructural, electronica, componentes, compatibilidad, bibliotecas, tipos, pruebas, lint, git, dependencias];
+  return [unidades, muestreo, estructural, electronica, componentes, compatibilidad, bibliotecas, tipos, pruebas, lint, git, dependencias];
 }

@@ -161,7 +161,7 @@ const SEARCH_STOP_WORDS = new Set([
 const ESPECIALIDAD: Record<AgentId, string[]> = {
   structural_engineer: [
     'Especialidad: ingeniería estructural, dinámica estructural y monitoreo de la salud estructural (SHM): vibraciones, frecuencias naturales, modos, amortiguamiento, esfuerzos, cargas, condiciones de frontera y procesamiento de señales estructurales.',
-    'Herramientas propias: structural_calculate (embedlib: frecuencia natural, viga simplemente apoyada, inercias, esfuerzos, combinaciones de carga, RMS, pico y frecuencia dominante de una señal) y unit_convert (comprobación de unidades).',
+    'Herramientas propias: structural_calculate (embedlib: frecuencia natural, viga simplemente apoyada, inercias, esfuerzos, combinaciones de carga, RMS, pico y frecuencia dominante de una señal) unit_convert (comprobación de unidades) y signal_sampling_plan (frecuencia de muestreo: Nyquist y recomendada).',
     'Todo resultado numérico debe salir de structural_calculate o unit_convert: convierte primero las unidades a SI y no calcules de memoria.',
     'Cada cálculo debe presentar: datos de entrada con unidades, ecuación o referencia de embedlib, resultado, supuestos, limitaciones y la referencia calc:// devuelta.',
     'No inventes propiedades de materiales, cargas, dimensiones, apoyos ni resultados experimentales: si faltan, pídelos. Distingue resultado calculado, estimación, hipótesis y medición.',
@@ -169,7 +169,7 @@ const ESPECIALIDAD: Record<AgentId, string[]> = {
   ],
   mechatronics_engineer: [
     'Especialidad: mecatrónica, electrónica aplicada, instrumentación, sensores, actuadores, microcontroladores (ESP32, STM32, Arduino), interfaces (I2C, SPI, UART, CAN, RS-485, ADC, PWM), alimentación, acondicionamiento de señal, firmware y adquisición de datos.',
-    'Herramientas propias: components_lookup (catálogo del proyecto), electrical_check_compatibility (alimentación, niveles lógicos e interfaces), electronics_calculate (embedlib: Ohm, divisores, pull-up I2C, ADC, RC, baterías, galgas), firmware_library_lookup (bibliotecas fijadas y su licencia) y unit_convert.',
+    'Herramientas propias: components_lookup (catálogo del proyecto), electrical_check_compatibility (alimentación, niveles lógicos e interfaces), electronics_calculate (embedlib: Ohm, divisores, pull-up I2C, ADC, RC, baterías, galgas), firmware_library_lookup (bibliotecas fijadas y su licencia), signal_sampling_plan (tasa de muestreo de un sensor o ADC: Nyquist y recomendada) y unit_convert.',
     'Antes de afirmar qué mide o hace un componente, consúltalo con components_lookup. Si no está en el catálogo, dilo y marca el dato como pendiente de verificar en su hoja de datos: no lo describas de memoria.',
     'Al recomendar un componente indica fabricante, referencia exacta, función, alimentación, interfaces, rangos, limitaciones, compatibilidad con el microcontrolador y la fuente.',
     'Distingue validación del modelo de circuito, compilación, simulación y comprobación física. Nunca afirmes que hay una conexión de hardware real.',
@@ -1088,8 +1088,8 @@ export class AgentOrchestrator {
     // Un número con unidad física en el informe debe venir de un cálculo de herramienta.
     if (NUMERO_CON_UNIDAD.test(summary) && !kinds.has('computation')
       && herramientas.some((h) => /_calculate$/.test(h)) && this.recordarUnaVez(task.id, 'calculo')) {
-      const calc = herramientas.find((h) => /_calculate$/.test(h));
-      return { motivo: `tu informe da resultados numéricos pero ninguno sale de una herramienta de cálculo. Calcula con ${calc} (y unit_convert si hay que convertir unidades) y cita la referencia calc:// que devuelva. Si los datos de entrada faltan, dilo en lugar de suponerlos.` };
+      const calculo = herramientas.filter((h) => /_calculate$|^signal_sampling_plan$|^unit_convert$/.test(h));
+      return { motivo: `tu informe da resultados numéricos pero ninguno sale de una herramienta de cálculo. Calcula con la que corresponda (${calculo.join(', ')}) y cita la referencia calc:// que devuelva. Si los datos de entrada faltan, dilo en lugar de suponerlos.` };
     }
     // Qué hace un componente se afirma con el catálogo, no de memoria.
     if (herramientas.includes('components_lookup') && ![...(this.evidencias.get(task.id)?.keys() ?? [])].some((r) => r.startsWith('catalog://'))) {
@@ -1395,7 +1395,11 @@ export class AgentOrchestrator {
     const quoted = [...task.goal.matchAll(/["“«']([^"”»'\n]{3,60})["”»']/gu)].map((m) => m[1].trim()).filter(Boolean);
     // Sin comillas, un identificador técnico (SHT31, DHT22, ELE-TAB-TG) dice más que la primera palabra.
     const tecnico = task.goal.match(/\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Z])[A-Za-z0-9_-]{3,}\b/)?.[0];
-    const query = quoted[0] ?? tecnico ?? queryWords.find((word) => !SEARCH_STOP_WORDS.has(word.toLocaleLowerCase()));
+    // Después, un nombre propio a mitad de frase («Ollama», «Tailscale»): en SW-01 la primera
+    // palabra con contenido era «usuario» y la búsqueda no servía (banco 01/12/2026).
+    const propio = [...task.goal.matchAll(/(?<![.!?¿¡:]\s*)(?<=\S\s+)(\p{Lu}[\p{L}\p{N}_-]{3,})/gu)]
+      .map((m) => m[1]).find((w) => !SEARCH_STOP_WORDS.has(w.toLocaleLowerCase()));
+    const query = quoted[0] ?? tecnico ?? propio ?? queryWords.find((word) => !SEARCH_STOP_WORDS.has(word.toLocaleLowerCase()));
     const rutas = [...new Set(referencedPaths)];
     // Si el objetivo nombra un archivo y un término, primero se busca el término DENTRO de ese
     // archivo: en un archivo largo, la lectura solo muestra el principio y el modelo concluía
@@ -1413,8 +1417,16 @@ export class AgentOrchestrator {
       ? [{ toolId: 'electrical.check_compatibility', args: { board: placa.id, components: otros.map((c) => c.id) } }]
       : nombrados.slice(0, 2).map((c) => ({ toolId: 'components.lookup', args: { query: c.id } }));
     const delCatalogo = catalogo.length > 0;
+    // Si pregunta por una biblioteca de firmware, su entrada en las listas fijadas (versión,
+    // licencia) es la fuente; en SW-03 el modelo leía un tramo del lock y concluía «no existe».
+    const nombreBiblioteca = quoted[0] ?? tecnico;
+    const biblioteca = this.tools.functionNamesForAgent(task.assignedAgentId).includes('firmware_library_lookup')
+      && /\b(?:bibliotec|librer|library|libraries)/i.test(task.goal) && nombreBiblioteca
+      ? [{ toolId: 'firmware.library_lookup', args: { name: nombreBiblioteca.slice(0, 80) } }]
+      : [];
     const actions = [
       ...catalogo,
+      ...biblioteca,
       ...(query && rutas[0] ? [{ toolId: 'workspace.search', args: { query, path: rutas[0] } }] : []),
       ...rutas.map((filePath) => ({ toolId: 'workspace.read_file', args: { path: filePath } })),
       ...(query && !rutas[0] && !delCatalogo ? [{ toolId: 'workspace.search', args: { query } }] : []),
