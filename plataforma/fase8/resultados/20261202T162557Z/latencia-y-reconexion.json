@@ -1,0 +1,205 @@
+{
+ "corrida": "20261202T162557Z-latencia",
+ "modo": "tiempo real",
+ "duracion_simulada_s": 120,
+ "corte_broker": {
+  "en_s": 45,
+  "parado_ns": 1796228954404837888,
+  "duracion_corte_s": 25.95,
+  "detener_s": 0.3
+ },
+ "registros_emitidos_durante_el_corte": {
+  "SD-V1-Q1": 3,
+  "SD-V1-M": 3,
+  "SD-V1-Q3": 3
+ },
+ "conexiones_suscriptor": [
+  {
+   "t_ns": 1796228909057525000,
+   "evento": "conectado",
+   "rc": "Success",
+   "sesion_presente": false
+  },
+  {
+   "t_ns": 1796228909058519000,
+   "evento": "suscrito",
+   "qos": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "t_ns": 1796228954237856000,
+   "evento": "desconectado",
+   "rc": "Unspecified error"
+  },
+  {
+   "t_ns": 1796228981278888000,
+   "evento": "conectado",
+   "rc": "Success",
+   "sesion_presente": true
+  },
+  {
+   "t_ns": 1796228981280241000,
+   "evento": "suscrito",
+   "qos": [
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "t_ns": 1796229042281143000,
+   "evento": "desconectado",
+   "rc": "Normal disconnection"
+  }
+ ],
+ "duracion_real_s": 136.5,
+ "feeds_sha256": {
+  "SD-V1-Q1": "49c997c802c7256af9d7cfd2e71844d15801b826a1d340f796087be039291d24",
+  "SD-V1-M": "c996c325c5022847d8b69060399166708a03ac784c79bd0af32cc4fdadb170ba",
+  "SD-V1-Q3": "8e8d0d890f5cd544c42b68e352f9c74027acb67bd3bb2b5704c2e1818ed8bfe7"
+ },
+ "mensajes_estado_recibidos": 21,
+ "por_estacion": {
+  "SD-V1-Q1": {
+   "registros_emitidos_por_firmware": 12,
+   "registros_publicados_y_recibidos": 12,
+   "registros_unicos_recibidos": 12,
+   "duplicados_recibidos": 0,
+   "perdidos": 0,
+   "muestras_generadas": 24000,
+   "muestras_declaradas_en_registros_recibidos": 24000,
+   "ventanas_en_tarjeta": 12,
+   "ventanas_analizadas": 12,
+   "ventanas_que_cuadran_con_su_registro_mqtt": 12,
+   "errores_crc": 0,
+   "discrepancias": [],
+   "latencia_ms": {
+    "min": 204.04,
+    "mediana": 209.67,
+    "p95": 20349.21,
+    "max": 25762.02,
+    "n": 12,
+    "por_registro": [
+     210.46,
+     208.91,
+     204.04,
+     204.9,
+     25762.02,
+     15920.54,
+     6227.4,
+     209.13,
+     205.49,
+     210.21,
+     208.58,
+     212.07
+    ]
+   },
+   "cuantizacion": {
+    "max_dif_g": 2.0642276283844296e-06,
+    "max_dif_lsb": 0.528,
+    "rms_dif_lsb": 0.289
+   }
+  },
+  "SD-V1-M": {
+   "registros_emitidos_por_firmware": 12,
+   "registros_publicados_y_recibidos": 12,
+   "registros_unicos_recibidos": 12,
+   "duplicados_recibidos": 0,
+   "perdidos": 0,
+   "muestras_generadas": 24000,
+   "muestras_declaradas_en_registros_recibidos": 24000,
+   "ventanas_en_tarjeta": 12,
+   "ventanas_analizadas": 12,
+   "ventanas_que_cuadran_con_su_registro_mqtt": 12,
+   "errores_crc": 0,
+   "discrepancias": [],
+   "latencia_ms": {
+    "min": 203.12,
+    "mediana": 210.01,
+    "p95": 20349.1,
+    "max": 25762.87,
+    "n": 12,
+    "por_registro": [
+     210.26,
+     208.04,
+     203.12,
+     205.77,
+     25762.87,
+     15919.66,
+     6228.31,
+     210.0,
+     206.52,
+     210.02,
+     208.84,
+     212.23
+    ]
+   },
+   "cuantizacion": {
+    "max_dif_g": 2.0477256903461694e-06,
+    "max_dif_lsb": 0.524,
+    "rms_dif_lsb": 0.288
+   }
+  },
+  "SD-V1-Q3": {
+   "registros_emitidos_por_firmware": 12,
+   "registros_publicados_y_recibidos": 12,
+   "registros_unicos_recibidos": 12,
+   "duplicados_recibidos": 0,
+   "perdidos": 0,
+   "muestras_generadas": 24000,
+   "muestras_declaradas_en_registros_recibidos": 24000,
+   "ventanas_en_tarjeta": 12,
+   "ventanas_analizadas": 12,
+   "ventanas_que_cuadran_con_su_registro_mqtt": 12,
+   "errores_crc": 0,
+   "discrepancias": [],
+   "latencia_ms": {
+    "min": 202.25,
+    "mediana": 207.68,
+    "p95": 20356.59,
+    "max": 25784.17,
+    "n": 12,
+    "por_registro": [
+     203.19,
+     205.55,
+     207.22,
+     221.76,
+     25784.17,
+     15915.85,
+     6264.38,
+     208.14,
+     205.92,
+     208.46,
+     202.64,
+     202.25
+    ]
+   },
+   "cuantizacion": {
+    "max_dif_g": 2.0642276283844296e-06,
+    "max_dif_lsb": 0.528,
+    "rms_dif_lsb": 0.289
+   }
+  }
+ },
+ "ingesta": {
+  "acciones": {
+   "guardado": 36
+  },
+  "avisos": [],
+  "rechazos": 0
+ },
+ "oma": null,
+ "codigos_salida_pasarelas": [
+  0,
+  0,
+  0
+ ],
+ "fin_de_log_pasarelas": {
+  "SD-V1-Q1": "2026-12-02 11:28:29,203 pasarela broker: Success\n2026-12-02 11:28:29,397 pasarela firmware: # SHM SD-V1-Q1 firmware 0.1.0-esqueleto arrancando\n2026-12-02 11:28:29,397 pasarela firmware: # microSD lista\n2026-12-02 11:28:29,397 pasarela firmware: # ADXL355 identificado\n2026-12-02 11:29:45,272 pasarela broker: Success\n2026-12-02 11:30:40,191 pasarela terminado: 12 registros enviados\n",
+  "SD-V1-M": "2026-12-02 11:28:29,213 pasarela broker: Success\n2026-12-02 11:28:29,405 pasarela firmware: # SHM SD-V1-M firmware 0.1.0-esqueleto arrancando\n2026-12-02 11:28:29,405 pasarela firmware: # microSD lista\n2026-12-02 11:28:29,405 pasarela firmware: # ADXL355 identificado\n2026-12-02 11:29:45,273 pasarela broker: Success\n2026-12-02 11:30:40,191 pasarela terminado: 12 registros enviados\n",
+  "SD-V1-Q3": "2026-12-02 11:28:29,224 pasarela broker: Success\n2026-12-02 11:28:29,416 pasarela firmware: # SHM SD-V1-Q3 firmware 0.1.0-esqueleto arrancando\n2026-12-02 11:28:29,416 pasarela firmware: # microSD lista\n2026-12-02 11:28:29,416 pasarela firmware: # ADXL355 identificado\n2026-12-02 11:29:45,271 pasarela broker: Success\n2026-12-02 11:30:40,265 pasarela terminado: 12 registros enviados\n"
+ }
+}

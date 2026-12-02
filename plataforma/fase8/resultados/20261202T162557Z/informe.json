@@ -1,0 +1,95 @@
+{
+ "aviso": "Datos SINTÉTICOS de un vano virtual (VV-1). No son mediciones del Viaducto de La Novena ni de ninguna obra; el sistema no diagnostica daños reales.",
+ "lote": "20261202T162557Z",
+ "broker": {
+  "arranque_s": 1.33,
+  "puerto_abierto_tras_s": 0.01,
+  "imagen": "eclipse-mosquitto@sha256:75d6662dee52c947dc9dd9c29f1d8d7ffef78ddaf38001caa09755681e8bbc98"
+ },
+ "pruebas_broker": {
+  "publicar_y_recibir": {
+   "resultado_publicacion": "publicado",
+   "recibido": true,
+   "qos_entregado": 1
+  },
+  "acl_otra_estacion": {
+   "resultado_publicacion": "publicado",
+   "recibido": false
+  },
+  "clave_incorrecta": {
+   "resultado_publicacion": "no-confirmado"
+  },
+  "suscripcion_qos_concedido": [
+   1,
+   1,
+   1
+  ],
+  "persistencia_tras_reinicio": {
+   "reinicio_s": 0.45,
+   "sesion_presente_al_volver": true,
+   "mensaje_retenido_entregado": true
+  },
+  "superadas": true
+ },
+ "corridas": [
+  "20261202T162557Z-1",
+  "20261202T162557Z-2",
+  "20261202T162557Z-3"
+ ],
+ "log_broker_ultimas_lineas": [
+  "broker-1  | 1796228865: New connection from 172.19.0.1:60954 on port 1883.",
+  "broker-1  | 1796228865: New client connected from 172.19.0.1:60954 as pasarela-SD-V1-Q1 (p4, c1, k30, u'SD-V1-Q1').",
+  "broker-1  | 1796228865: New connection from 172.19.0.1:60962 on port 1883.",
+  "broker-1  | 1796228865: New client connected from 172.19.0.1:60962 as pasarela-SD-V1-M (p4, c1, k30, u'SD-V1-M').",
+  "broker-1  | 1796228865: New connection from 172.19.0.1:60976 on port 1883.",
+  "broker-1  | 1796228865: New client connected from 172.19.0.1:60976 as pasarela-SD-V1-Q3 (p4, c1, k30, u'SD-V1-Q3').",
+  "broker-1  | 1796228904: Client pasarela-SD-V1-Q1 [172.19.0.1:60954] disconnected.",
+  "broker-1  | 1796228904: Client pasarela-SD-V1-M [172.19.0.1:60962] disconnected.",
+  "broker-1  | 1796228904: Client pasarela-SD-V1-Q3 [172.19.0.1:60976] disconnected.",
+  "broker-1  | 1796228905: Client fase8-ingesta-20261202T162557Z-3 [172.19.0.1:60948] disconnected.",
+  "broker-1  | 1796228909: New connection from 172.19.0.1:60706 on port 1883.",
+  "broker-1  | 1796228909: New client connected from 172.19.0.1:60706 as fase8-ingesta-20261202T162557Z-latencia (p4, c0, k10, u'shm-ingesta').",
+  "broker-1  | 1796228909: New connection from 172.19.0.1:60714 on port 1883.",
+  "broker-1  | 1796228909: New client connected from 172.19.0.1:60714 as pasarela-SD-V1-Q1 (p4, c1, k30, u'SD-V1-Q1').",
+  "broker-1  | 1796228909: New connection from 172.19.0.1:60724 on port 1883.",
+  "broker-1  | 1796228909: New client connected from 172.19.0.1:60724 as pasarela-SD-V1-M (p4, c1, k30, u'SD-V1-M').",
+  "broker-1  | 1796228909: New connection from 172.19.0.1:60726 on port 1883.",
+  "broker-1  | 1796228909: New client connected from 172.19.0.1:60726 as pasarela-SD-V1-Q3 (p4, c1, k30, u'SD-V1-Q3').",
+  "broker-1  | 1796228980: Note: It is recommended to replace `message_size_limit` with `max_packet_size`.",
+  "broker-1  | 1796228980: Info: running mosquitto as user: mosquitto.",
+  "broker-1  | 1796228980: Restored 1656 base messages",
+  "broker-1  | 1796228980: Restored 3 retained messages",
+  "broker-1  | 1796228980: Restored 5 clients",
+  "broker-1  | 1796228980: Restored 15 subscriptions",
+  "broker-1  | 1796228980: Restored 3351 client messages",
+  "broker-1  | 1796228980: New connection from 172.19.0.1:64718 on port 1883.",
+  "broker-1  | 1796228980: Client 172.19.0.1 [172.19.0.1:64718] disconnected: connection closed by client.",
+  "broker-1  | 1796228981: New connection from 172.19.0.1:64728 on port 1883.",
+  "broker-1  | 1796228981: Client fase8-ingesta-20261202T162557Z-latencia [(null):0] disconnected: session taken over.",
+  "broker-1  | 1796228981: New client connected from 172.19.0.1:64728 as fase8-ingesta-20261202T162557Z-latencia (p4, c0, k10, u'shm-ingesta').",
+  "broker-1  | 1796228985: New connection from 172.19.0.1:55442 on port 1883.",
+  "broker-1  | 1796228985: New connection from 172.19.0.1:55458 on port 1883.",
+  "broker-1  | 1796228985: New connection from 172.19.0.1:55460 on port 1883.",
+  "broker-1  | 1796228985: New client connected from 172.19.0.1:55460 as pasarela-SD-V1-Q3 (p4, c1, k30, u'SD-V1-Q3').",
+  "broker-1  | 1796228985: New client connected from 172.19.0.1:55458 as pasarela-SD-V1-Q1 (p4, c1, k30, u'SD-V1-Q1').",
+  "broker-1  | 1796228985: New client connected from 172.19.0.1:55442 as pasarela-SD-V1-M (p4, c1, k30, u'SD-V1-M').",
+  "broker-1  | 1796229041: Client pasarela-SD-V1-M [172.19.0.1:55442] disconnected.",
+  "broker-1  | 1796229041: Client pasarela-SD-V1-Q1 [172.19.0.1:55458] disconnected.",
+  "broker-1  | 1796229041: Client pasarela-SD-V1-Q3 [172.19.0.1:55460] disconnected.",
+  "broker-1  | 1796229042: Client fase8-ingesta-20261202T162557Z-latencia [172.19.0.1:64728] disconnected."
+ ],
+ "errores": [],
+ "manifiesto": {
+  "commit": "522afbc",
+  "fecha_utc": "20261202T162557Z",
+  "duracion_total_s": 286.1,
+  "python_analisis": "3.9.6",
+  "numpy": "2.0.2",
+  "scipy": "1.13.1",
+  "python_mqtt": "3.15.2 paho-mqtt 2.2.0",
+  "sistema": "macOS-15.8.1-x86_64-i386-64bit",
+  "docker": "29.9.3",
+  "config_sha256": "317d62e8cadaf841ad566c4e97e76dd9d0d3bc272df877ac7bd2abb77a828d0e",
+  "huella_config": "920fa77f8bbeb96f"
+ }
+}
