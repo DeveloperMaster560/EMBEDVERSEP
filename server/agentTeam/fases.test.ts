@@ -699,6 +699,9 @@ describe('referencias inventadas', () => {
     // Sin hash basta la ruta; con número de línea, también.
     expect(referenciasInventadas('Ver workspace://server/bibliotecas.lock.json.', ['workspace://server/bibliotecas.lock.json#L304'])).toEqual([]);
     expect(referenciasInventadas('Ver workspace://server/otro.json', ['workspace://server/bibliotecas.lock.json#L304'])).toEqual(['workspace://server/otro.json']);
+    // URL web inventada (caso SW-01 del banco) frente a una que sí devolvió una herramienta.
+    expect(referenciasInventadas('Fuente: https://github.com/your-repo/scripts/enlazar-windows.sh', [])).toHaveLength(1);
+    expect(referenciasInventadas('Hoja de datos: https://invensense.tdk.com/mpu-6000/.', ['https://invensense.tdk.com/mpu-6000/'])).toEqual([]);
   });
 
   it('el orquestador no cierra una tarea que cita un cálculo inventado (caso PLAN-01 del banco)', async () => {

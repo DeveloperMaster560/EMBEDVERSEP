@@ -227,7 +227,9 @@ function nivelDeEvidencia(kinds: Iterable<EvidenceKind>): VerificationLevel {
 }
 
 const PREFIJO_RECHAZO = 'Todavía no puedes terminar: ';
-const PATRON_REFERENCIA = /\b(?:workspace|project|task|calc|catalog|check):\/\/[^\s)\]»"'`,;<>]+/g;
+// Incluye URL web: una URL que no salió de ninguna herramienta ni del contexto es una cita
+// inventada (banco SW-01, 02/12/2026: «https://github.com/your-repo/scripts/…»).
+const PATRON_REFERENCIA = /\b(?:workspace|project|task|calc|catalog|check|https?):\/\/[^\s)\]»"'`,;<>]+/g;
 
 export function extraerReferencias(texto: string): string[] {
   return [...texto.matchAll(PATRON_REFERENCIA)].map((m) => m[0].replace(/[.:]+$/, ''));
